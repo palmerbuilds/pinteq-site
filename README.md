@@ -1,5 +1,10 @@
 # pinteq-site
 
+**Live:** https://pinteq-site-60a05.web.app — Firebase Hosting project `pinteq-site-60a05`.
+
+Deploy with `./deploy.sh` (or `firebase deploy --only hosting`). The config is `firebase.json`;
+`public` is the repo root, with previews and config ignored.
+
 The site for Pinteq. Static HTML, no build step.
 
 ## Preview
@@ -10,6 +15,13 @@ Open `index.html` directly, or:
 python3 -m http.server 8080
 # http://localhost:8080
 ```
+
+## The panel build
+
+`panel.html` is the narrative quote: a stainless front door with a live HMI, the door swings open
+to the panel interior with BOM hotspots, then the printable quote. Assets in `assets/` are cropped
+from the Figma export (door, HMI bezel, e-stop, disconnect, LEDs, interior); the Craft logo and
+certification marks are deliberately excluded.
 
 ## The landing page
 
