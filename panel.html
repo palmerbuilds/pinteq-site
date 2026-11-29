@@ -149,6 +149,40 @@
     .status { font-family: var(--mono); font-size: 0.6rem; color: var(--green); min-height: 1em; padding: 0 24px 16px; }
     footer { border-top: 1px solid var(--line); padding: 22px 0 40px; }
     .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em; color: rgba(47,58,61,0.5); text-transform: uppercase; }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+    .presets button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 0.78rem; padding: 8px 12px; border-radius: 4px; cursor: pointer; }
+    .presets button:hover { border-color: var(--slate); }
+    .presets button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .delta { max-width: 840px; margin: 14px auto 0; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 16px; }
+    .delta-head { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 8px; font-size: 0.84rem; }
+    .delta-head b { color: var(--ink); }
+    .delta-head span { font-family: var(--mono); font-size: 0.66rem; color: rgba(47,58,61,0.6); }
+    .delta-table, .co-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .delta-table th, .co-table th { text-align: left; font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(47,58,61,0.5); font-weight: 500; padding: 0 8px 6px 0; border-bottom: 1px solid var(--line); }
+    .delta-table th.num, .delta-table td.num, .co-table th.num, .co-table td.num { text-align: right; }
+    .delta-table td, .co-table td { padding: 6px 8px 6px 0; border-bottom: 1px solid rgba(47,58,61,0.08); }
+    .delta-table td.num, .co-table td.num { font-family: var(--mono); white-space: nowrap; }
+    .delta-totals { display: grid; gap: 4px; margin-top: 10px; }
+    .delta-totals div { display: flex; justify-content: space-between; gap: 10px; font-size: 0.8rem; padding: 2px 0; }
+    .delta-totals span { color: rgba(47,58,61,0.6); }
+    .delta-totals b { color: var(--ink); font-weight: 500; }
+    .delta-totals em { font-family: var(--mono); font-style: normal; color: var(--red); min-width: 80px; text-align: right; }
+    .change-actions { display: flex; gap: 8px; flex-wrap: wrap; max-width: 840px; margin: 12px auto 0; }
+    .co-doc { max-width: 840px; margin: 18px auto 0; background: var(--paper); border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 18px 40px rgba(47,58,61,0.12); }
+    .co-head { display: flex; justify-content: space-between; gap: 18px; padding: 16px 22px; border-bottom: 2px solid var(--slate); }
+    .co-title { font-family: var(--slab); font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+    .co-sub { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.1em; color: rgba(47,58,61,0.55); margin-top: 2px; }
+    .co-meta { font-family: var(--mono); font-size: 0.6rem; color: rgba(47,58,61,0.6); text-align: right; line-height: 1.7; }
+    .co-body { padding: 14px 22px; }
+    .co-line { display: flex; justify-content: space-between; gap: 12px; font-size: 0.82rem; padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+    .co-line span { color: rgba(47,58,61,0.55); }
+    .co-line b { color: var(--ink); text-align: right; }
+    .co-total { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; color: var(--ink); border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
+    .co-unchanged { font-family: var(--mono); font-size: 0.6rem; color: rgba(47,58,61,0.65); line-height: 1.6; margin-top: 8px; }
+    .co-approve { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 8px; font-size: 0.78rem; }
+    .co-approve span { color: rgba(47,58,61,0.55); }
+    .co-actions { display: flex; gap: 8px; justify-content: flex-end; padding: 0 22px 12px; }
+    .co-foot { background: var(--red); color: #fff; font-family: var(--mono); font-size: 0.54rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 9px 22px; }
     @media (max-width: 900px) { .main { grid-template-columns: 1fr; } .controls { position: static; } .stage { max-width: 400px; } }
     @media print {
       .bar, .hero, .controls, .stage-wrap, footer { display: none !important; }
@@ -399,12 +433,50 @@
         <div class="quote-foot">
           <div class="fine"><b style="color:var(--ink)">Draft in pencil. Send in ink.</b><br>Pinteq LLC · Michigan · matthew@pinteq.co</div>
           <div class="quote-actions">
+            <button class="btn btn-ghost" id="customer-change">Customer change</button>
             <button class="btn btn-ghost" id="print">Print</button>
             <button class="btn btn-ghost" id="share">Share</button>
             <button class="btn btn-red" id="restart">Start over</button>
           </div>
         </div>
         <div class="status" id="status"></div>
+      </div>
+    </section>
+
+    <section class="section change" id="change" hidden>
+      <h2>Customer change</h2>
+      <p class="sub">The customer changed the job. Mark it, price it, send it — in minutes.</p>
+      <div class="presets" id="presets">
+        <button data-change="drive">Add a drive</button>
+        <button data-change="volt">Change voltage</button>
+        <button data-change="nema">Change enclosure rating</button>
+      </div>
+      <div class="delta" id="delta"></div>
+      <div class="change-actions">
+        <button class="btn btn-ghost" id="undo-change" hidden>Undo</button>
+        <button class="btn btn-dark" id="make-co" hidden>Create the change order</button>
+      </div>
+
+      <div class="co-doc" id="co-doc" hidden>
+        <div class="co-head">
+          <div><div class="co-title">Change order</div><div class="co-sub">CO-01</div></div>
+          <div class="co-meta" id="co-meta"></div>
+        </div>
+        <div class="co-body">
+          <div class="co-line"><span>Requested change</span><b id="co-change">—</b></div>
+          <table class="co-table">
+            <thead><tr><th>Line</th><th class="num">Before</th><th class="num">After</th><th class="num">Delta</th></tr></thead>
+            <tbody id="co-rows"></tbody>
+          </table>
+          <div class="co-total" id="co-total"></div>
+          <div class="co-unchanged" id="co-unchanged"></div>
+          <div class="co-approve"><span>Approved by customer</span><b id="co-approval">Pending</b></div>
+        </div>
+        <div class="co-actions">
+          <button class="btn btn-ghost" id="print-co">Print</button>
+          <button class="btn btn-red" id="approve-co">Mark approved</button>
+        </div>
+        <div class="co-foot">Draft in pencil. Send in ink. Once approved, Rev B is the record.</div>
       </div>
     </section>
   </main>
@@ -431,6 +503,8 @@
       overhead: 19, margin: 28, discount: 0, tax: 0, validity: 30,
     };
     let state = { ...DEFAULT };
+    let baseline = null;
+    let change = { active: false, preset: null, approved: false, rev: "A", order: false };
 
     const SIZE_FACTOR = { small: 1, medium: 1.6, large: 2.4 };
     const VOLT_FACTOR = { "480 V": 1, "240 V": 1.08, "208 V": 1.12 };
@@ -443,7 +517,7 @@
     const PRODUCT_LABEL = { panel: "Control panel", skid: "Skid", retrofit: "Retrofit" };
     const SCOPE_LABEL = { design: "Design & supply", supply: "Supply only", install: "Supply & install" };
 
-    function estimate() {
+    function estimateFor(state) {
       const sf = SIZE_FACTOR[state.size];
       const di = Math.max(0, Number(state.di) || 0);
       const dout = Math.max(0, Number(state.do) || 0);
@@ -501,6 +575,8 @@
       return { items, material, labor, overheadCost, freight, cost, sell, discount, net, tax, total, effective, hours, io, vfds };
     }
 
+    function estimate() { return estimateFor(state); }
+
     function renderScreen() {
       const step = state.step;
       let lines;
@@ -530,7 +606,7 @@
       const e = estimate();
       $("q-who").textContent = `${state.customer || "Customer"} · ${state.project || "Project"}`;
       const valid = new Date(today.getTime() + state.validity * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-      $("q-meta").innerHTML = `CQ-2601-104 · Rev A<br>${today.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}<br>Valid ${valid}`;
+      $("q-meta").innerHTML = `CQ-2601-104 · Rev ${change.rev}<br>${today.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}<br>Valid ${valid}`;
 
       $("bom").innerHTML = e.items.map((i) => `<tr><td>${i.name}</td><td class="num">${i.qty}</td><td class="num">${money(i.unit)}</td><td class="num">${money(i.qty * i.unit)}</td></tr>`).join("");
       $("cost").textContent = money(e.cost);
@@ -583,6 +659,7 @@
       renderReview();
       renderQuote();
       renderStage();
+      renderChange();
       $("caption").innerHTML = state.commissioned
         ? "<b>Commissioned.</b> Hover a marker for the line; the quote is below."
         : state.step === 5
@@ -692,6 +769,9 @@
     });
     $("restart").addEventListener("click", () => {
       state = { ...DEFAULT };
+      change = { active: false, preset: null, approved: false, rev: "A", order: false };
+      baseline = null;
+      $("change").hidden = true;
       $("stage").classList.remove("open");
       $("commission").textContent = "Commission the panel";
       $("status").textContent = "";
@@ -699,6 +779,121 @@
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
+
+    const deltaMoney = (n) => (n > 0 ? `+${money(n)}` : n < 0 ? `−${money(-n)}` : money(0));
+
+    function renderChange() {
+      if (!change.active) return;
+      if (!change.preset) {
+        $("delta").innerHTML = `<p class="hint" style="font-size:0.78rem;color:rgba(47,58,61,0.6);margin:0">Choose the change the customer asked for.</p>`;
+        $("undo-change").hidden = true;
+        $("make-co").hidden = true;
+        $("co-doc").hidden = true;
+        return;
+      }
+      const before = estimateFor(baseline);
+      const after = estimateFor(state);
+      const isComponent = (i) => !/^(Engineering|Production|Programming|Testing|Overhead)/.test(i.name);
+      const cb = before.items.filter(isComponent);
+      const ca = after.items.filter(isComponent);
+      const changed = cb.filter((b) => {
+        const a = ca.find((x) => x.name === b.name);
+        return !a || a.qty !== b.qty || a.unit !== b.unit;
+      });
+      const unchanged = cb.filter((b) => {
+        const a = ca.find((x) => x.name === b.name);
+        return a && a.qty === b.qty && a.unit === b.unit;
+      });
+      const label = change.preset === "drive"
+        ? `Add one drive (${baseline.vfds} → ${state.vfds})`
+        : change.preset === "volt"
+          ? `Change voltage (${baseline.volt} → ${state.volt})`
+          : `Change enclosure (NEMA ${baseline.nema} → NEMA ${state.nema})`;
+
+      const laborBefore = before.labor + before.overheadCost;
+      const laborAfter = after.labor + after.overheadCost;
+      const rows = changed.map((b) => {
+        const a = ca.find((x) => x.name === b.name);
+        return `<tr><td>${b.name}</td><td class="num">${money(b.qty * b.unit)}</td><td class="num">${money(a.qty * a.unit)}</td><td class="num">${deltaMoney(a.qty * a.unit - b.qty * b.unit)}</td></tr>`;
+      }).join("");
+      const laborRow = `<tr><td>Labor + overhead</td><td class="num">${money(laborBefore)}</td><td class="num">${money(laborAfter)}</td><td class="num">${deltaMoney(laborAfter - laborBefore)}</td></tr>`;
+
+      $("delta").innerHTML = `
+        <div class="delta-head"><b>${label}</b><span>${unchanged.length} of ${cb.length} component lines unchanged</span></div>
+        <table class="delta-table">
+          <thead><tr><th>Line</th><th class="num">Before</th><th class="num">After</th><th class="num">Delta</th></tr></thead>
+          <tbody>${rows}${laborRow}</tbody>
+        </table>
+        <div class="delta-totals">
+          <div><span>Cost</span><b>${money(before.cost)} → ${money(after.cost)}</b><em>${deltaMoney(after.cost - before.cost)}</em></div>
+          <div><span>Sell</span><b>${money(before.sell)} → ${money(after.sell)}</b><em>${deltaMoney(after.sell - before.sell)}</em></div>
+          <div><span>Margin</span><b>${money(before.sell - before.cost)} → ${money(after.sell - after.cost)}</b><em>${deltaMoney((after.sell - after.cost) - (before.sell - before.cost))}</em></div>
+        </div>`;
+      $("undo-change").hidden = false;
+      $("make-co").hidden = false;
+      $("co-doc").hidden = !change.order;
+      if (change.order) {
+        $("co-change").textContent = label;
+        $("co-rows").innerHTML = rows + laborRow;
+        $("co-total").innerHTML = `<span>New sell</span><b>${money(after.sell)} <small style="font-weight:400;color:var(--red)">${deltaMoney(after.sell - before.sell)}</small></b>`;
+        $("co-unchanged").textContent = `${unchanged.length} of ${cb.length} component lines unchanged: ${unchanged.map((u) => u.name).join(", ")}.`;
+        $("co-approval").textContent = change.approved ? `Approved · ${new Date().toLocaleDateString()}` : "Pending";
+        $("approve-co").disabled = change.approved;
+        $("approve-co").textContent = change.approved ? "Approved — Rev B frozen" : "Mark approved";
+        document.querySelectorAll("#presets button").forEach((b) => { b.disabled = change.approved; });
+        $("co-meta").innerHTML = `CQ-2601-104 · Rev ${change.rev}<br>${new Date().toLocaleDateString()}`;
+      }
+    }
+
+    $("customer-change").addEventListener("click", () => {
+      if (!change.active) {
+        change.active = true;
+        baseline = { ...state };
+        $("change").hidden = false;
+      }
+      $("change").scrollIntoView({ behavior: "smooth" });
+      renderChange();
+    });
+
+    document.querySelectorAll("#presets button").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (change.approved) return;
+        if (!baseline) baseline = { ...state };
+        Object.assign(state, baseline);
+        if (b.dataset.change === "drive") state.vfds = Number(baseline.vfds) + 1;
+        if (b.dataset.change === "volt") state.volt = baseline.volt === "480 V" ? "240 V" : "480 V";
+        if (b.dataset.change === "nema") state.nema = baseline.nema === "4X" ? "12" : "4X";
+        change.preset = b.dataset.change;
+        change.order = false;
+        change.approved = false;
+        syncSegs();
+        render();
+      });
+    });
+
+    $("undo-change").addEventListener("click", () => {
+      if (baseline) { Object.assign(state, baseline); syncSegs(); }
+      change.preset = null;
+      change.order = false;
+      change.approved = false;
+      render();
+    });
+
+    $("make-co").addEventListener("click", () => {
+      if (!change.preset) return;
+      change.order = true;
+      renderChange();
+      $("co-doc").scrollIntoView({ behavior: "smooth" });
+    });
+
+    $("approve-co").addEventListener("click", () => {
+      if (!change.order || change.approved) return;
+      change.approved = true;
+      change.rev = "B";
+      render();
+    });
+
+    $("print-co").addEventListener("click", () => window.print());
 
     const raw = location.hash.startsWith("#s=") ? location.hash.slice(3) : "";
     if (raw) {
