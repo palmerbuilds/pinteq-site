@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Build the panel — Pinteq</title>
-  <meta name="description" content="Configure the panel, watch the HMI update, open the door for the BOM, and take the quote with you." />
+  <meta name="description" content="Configure the project, the panel, the controls, and the commercial terms. Open the door for the BOM. The quote is the deliverable." />
   <meta name="theme-color" content="#F6EFDD" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F3A3D'/%3E%3Cpath d='M20 46V18h14a10 10 0 0 1 0 20h-6v8z' fill='%23E64223'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,17 +12,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --cream: #F6EFDD;
-      --paper: #FBF6EA;
-      --paper-2: #EFE6D2;
-      --ink: #20282B;
-      --slate: #2F3A3D;
-      --steel: #A7A19A;
-      --steel-2: #C8C3BA;
-      --red: #E64223;
-      --green: #3FA34D;
-      --amber: #E8A33D;
-      --blue: #033A6A;
+      --cream: #F6EFDD; --paper: #FBF6EA; --paper-2: #EFE6D2;
+      --ink: #20282B; --slate: #2F3A3D; --steel: #A7A19A; --steel-2: #C8C3BA;
+      --red: #E64223; --green: #3FA34D; --amber: #E8A33D; --blue: #033A6A;
       --line: rgba(47,58,61,0.18);
       --sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
       --slab: "Bitter", "Roboto Slab", Georgia, serif;
@@ -32,13 +24,7 @@
     [hidden] { display: none !important; }
     html { scroll-behavior: smooth; }
     body { margin: 0; background: var(--cream); color: var(--slate); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
-    body::before {
-      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.35;
-      background-image:
-        linear-gradient(rgba(47,58,61,0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(47,58,61,0.045) 1px, transparent 1px);
-      background-size: 44px 44px;
-    }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.35; background-image: linear-gradient(rgba(47,58,61,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(47,58,61,0.045) 1px, transparent 1px); background-size: 44px 44px; }
     main, header, footer { position: relative; z-index: 1; }
     a { color: inherit; }
     .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 26px; border-bottom: 3px solid var(--red); background: rgba(246,239,221,0.92); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20; flex-wrap: wrap; }
@@ -48,32 +34,47 @@
     .nav a { font-size: 0.8rem; color: rgba(47,58,61,0.65); text-decoration: none; }
     .nav a:hover { color: var(--ink); }
     .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 26px 80px; }
-    .hero { padding: 38px 0 20px; }
-    .eyebrow { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--red); margin: 0 0 14px; }
-    h1 { font-family: var(--slab); font-size: clamp(2.2rem, 4.4vw, 3.4rem); line-height: 1.04; letter-spacing: -0.03em; font-weight: 700; margin: 0 0 14px; max-width: 24ch; color: var(--ink); }
-    .lede { color: rgba(47,58,61,0.72); font-size: 1rem; line-height: 1.6; max-width: 58ch; margin: 0; }
-    .main { display: grid; grid-template-columns: 350px 1fr; gap: 26px; align-items: start; margin-top: 24px; }
+    .hero { padding: 34px 0 18px; }
+    .eyebrow { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--red); margin: 0 0 12px; }
+    h1 { font-family: var(--slab); font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.05; letter-spacing: -0.03em; font-weight: 700; margin: 0 0 12px; max-width: 24ch; color: var(--ink); }
+    .lede { color: rgba(47,58,61,0.72); font-size: 0.98rem; line-height: 1.6; max-width: 60ch; margin: 0; }
+    .main { display: grid; grid-template-columns: 370px 1fr; gap: 26px; align-items: start; margin-top: 20px; }
     .controls { position: sticky; top: 84px; }
+    .steps { display: grid; gap: 3px; margin-bottom: 10px; }
+    .step-btn { display: flex; align-items: center; gap: 9px; border: 1px solid var(--line); background: transparent; color: rgba(47,58,61,0.55); font: inherit; font-size: 0.74rem; padding: 7px 9px; border-radius: 4px; cursor: pointer; text-align: left; }
+    .step-btn .n { font-family: var(--mono); font-size: 0.55rem; color: var(--red); letter-spacing: 0.08em; }
+    .step-btn.on { border-color: var(--slate); color: var(--ink); background: rgba(47,58,61,0.04); }
+    .step-btn.done .n::after { content: " ✓"; color: var(--green); }
     .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 18px; box-shadow: 0 1px 0 rgba(255,255,255,0.7) inset, 0 10px 24px rgba(47,58,61,0.06); }
-    .group { border-top: 1px solid var(--line); padding: 12px 0 3px; }
+    .step-pane { display: none; }
+    .step-pane.on { display: block; }
+    .group { border-top: 1px solid var(--line); padding: 11px 0 3px; }
     .group:first-of-type { border-top: 0; padding-top: 0; }
-    .group .label { font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(47,58,61,0.55); margin-bottom: 7px; }
+    .group .label { font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(47,58,61,0.55); margin-bottom: 6px; }
     .seg { display: flex; gap: 5px; flex-wrap: wrap; }
-    .seg button { border: 1px solid var(--line); background: transparent; color: rgba(47,58,61,0.7); font: inherit; font-size: 0.76rem; padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+    .seg button { border: 1px solid var(--line); background: transparent; color: rgba(47,58,61,0.7); font: inherit; font-size: 0.74rem; padding: 6px 9px; border-radius: 4px; cursor: pointer; }
     .seg button.on { border-color: var(--slate); background: var(--slate); color: var(--paper); }
     .seg button:disabled { opacity: 0.3; cursor: not-allowed; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .field { margin-top: 8px; }
-    .field label { display: block; font-size: 0.68rem; color: rgba(47,58,61,0.6); margin-bottom: 4px; }
-    .field input, .field select { width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; color: var(--ink); padding: 8px 9px; font: inherit; font-size: 0.8rem; }
+    .field label { display: block; font-size: 0.66rem; color: rgba(47,58,61,0.6); margin-bottom: 4px; }
+    .field input, .field select { width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; color: var(--ink); padding: 7px 8px; font: inherit; font-size: 0.78rem; }
     .field input:focus, .field select:focus { outline: 2px solid rgba(230,66,35,0.4); outline-offset: 1px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 4px; border: 1px solid transparent; background: transparent; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 4px; border: 1px solid transparent; background: transparent; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; }
     .btn-dark { background: var(--slate); color: var(--paper); width: 100%; }
     .btn-dark:hover { background: var(--ink); }
     .btn-red { background: var(--red); color: #fff; }
     .btn-red:hover { background: #cf3a1d; }
     .btn-ghost { border-color: var(--line); color: var(--slate); }
     .btn-ghost:hover { border-color: var(--slate); }
+    .wizard-nav { display: flex; gap: 8px; margin-top: 14px; }
+    .wizard-nav .btn { flex: 1; }
+    .review { display: grid; }
+    .review div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 0.76rem; }
+    .review div:first-child { border-top: 0; }
+    .review span { color: rgba(47,58,61,0.55); }
+    .review b { color: var(--ink); font-weight: 500; text-align: right; }
     .stage-wrap { position: relative; }
     .stage { perspective: 1500px; width: 100%; max-width: 400px; margin: 0 auto; }
     .cabinet { position: relative; width: 100%; aspect-ratio: 533 / 868; border-radius: 10px; background: #6f6a63; box-shadow: 0 30px 60px rgba(47,58,61,0.25), 0 0 0 10px #6f6a63, 0 0 0 12px #4d4a45; transform-style: preserve-3d; }
@@ -88,64 +89,70 @@
     .stage[data-finish="12"] .door { background: linear-gradient(155deg, #dad8d1, #b9b7b0 55%, #a9a7a1); }
     .stage[data-finish="12"] .door::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,0.02) 0 2px, transparent 2px 5px); pointer-events: none; z-index: 2; }
     .finish-tag { position: absolute; left: 7%; top: 6%; z-index: 5; font-family: var(--mono); font-size: 0.44rem; letter-spacing: 0.12em; color: #2a2d2c; background: linear-gradient(180deg, #e7e1d3, #cfc8b8); border: 1px solid rgba(0,0,0,0.2); padding: 3px 6px; border-radius: 2px; }
-    .stamp { position: absolute; left: 7%; right: 7%; bottom: 7%; z-index: 7; background: rgba(24,29,31,0.86); border: 1px solid rgba(255,255,255,0.22); color: #f3ead7; font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.08em; line-height: 1.6; padding: 8px 10px; border-radius: 3px; opacity: 0; transform: translateY(6px); transition: opacity 0.4s ease 0.8s, transform 0.4s ease 0.8s; }
+    .stamp { position: absolute; left: 7%; right: 7%; bottom: 7%; z-index: 7; background: rgba(24,29,31,0.86); border: 1px solid rgba(255,255,255,0.22); color: #f3ead7; font-family: var(--mono); font-size: 0.48rem; letter-spacing: 0.06em; line-height: 1.6; padding: 8px 10px; border-radius: 3px; opacity: 0; transform: translateY(6px); transition: opacity 0.4s ease 0.8s, transform 0.4s ease 0.8s; }
     .stage.open .stamp { opacity: 1; transform: translateY(0); }
-    .nameplate { position: absolute; left: 7%; bottom: 6%; width: 46%; background: linear-gradient(180deg, #d9d2c4, #bdb6a8); border: 1px solid rgba(0,0,0,0.25); border-radius: 2px; padding: 6px 8px; font-family: var(--mono); color: #23211d; font-size: 0.5rem; letter-spacing: 0.08em; line-height: 1.45; box-shadow: 0 1px 2px rgba(0,0,0,0.2) inset; z-index: 4; }
-    .nameplate b { display: block; font-size: 0.62rem; letter-spacing: 0.18em; }
+    .nameplate { position: absolute; left: 7%; bottom: 6%; width: 46%; background: linear-gradient(180deg, #d9d2c4, #bdb6a8); border: 1px solid rgba(0,0,0,0.25); border-radius: 2px; padding: 5px 7px; font-family: var(--mono); color: #23211d; font-size: 0.46rem; letter-spacing: 0.08em; line-height: 1.45; box-shadow: 0 1px 2px rgba(0,0,0,0.2) inset; z-index: 4; }
+    .nameplate b { display: block; font-size: 0.6rem; letter-spacing: 0.18em; }
     .hmi { position: absolute; left: 8%; top: 21%; width: 56%; z-index: 5; }
     .hmi .bezel { display: block; width: 100%; }
-    .screen { position: absolute; left: 16%; top: 23%; width: 68%; height: 54%; background: #07120f; border-radius: 2px; padding: 7% 6%; font-family: var(--mono); color: #9dff9a; font-size: clamp(0.36rem, 1.35vw, 0.6rem); line-height: 1.65; letter-spacing: 0.04em; text-shadow: 0 0 6px rgba(120,255,120,0.35); overflow: hidden; }
+    .screen { position: absolute; left: 16%; top: 23%; width: 68%; height: 54%; background: #07120f; border-radius: 2px; padding: 6% 6%; font-family: var(--mono); color: #9dff9a; font-size: clamp(0.34rem, 1.25vw, 0.56rem); line-height: 1.6; letter-spacing: 0.03em; text-shadow: 0 0 6px rgba(120,255,120,0.35); overflow: hidden; }
     .screen .dim { color: #4f8a55; }
-    .screen .big { font-size: 1.35em; letter-spacing: 0.1em; }
+    .screen .big { font-size: 1.25em; letter-spacing: 0.08em; }
     .estop { position: absolute; right: 6%; top: 30%; width: 19%; z-index: 5; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.3)); }
     .disconnect { position: absolute; right: 5%; top: 7%; width: 17%; z-index: 5; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); }
-    .leds { position: absolute; right: 8%; top: 53%; display: grid; gap: 8px; z-index: 5; font-family: var(--mono); font-size: 0.4rem; letter-spacing: 0.12em; color: rgba(255,255,255,0.75); }
+    .leds { position: absolute; right: 8%; top: 53%; display: grid; gap: 7px; z-index: 5; font-family: var(--mono); font-size: 0.38rem; letter-spacing: 0.12em; color: rgba(255,255,255,0.75); }
     .led { display: flex; align-items: center; gap: 5px; }
-    .led img { width: 11px; height: 11px; }
+    .led img { width: 10px; height: 10px; }
     .led.off img { opacity: 0.35; }
-    .stage-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
-    .stage-actions .btn { width: auto; }
-    .hint { text-align: center; font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(47,58,61,0.5); margin-top: 10px; }
-    .hotspot { position: absolute; z-index: 6; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; background: rgba(230,66,35,0.9); color: #fff; font-family: var(--mono); font-size: 0.5rem; display: grid; place-items: center; cursor: pointer; opacity: 0; transform: scale(0.5); transition: opacity 0.4s ease 0.6s, transform 0.4s ease 0.6s; box-shadow: 0 0 0 6px rgba(230,66,35,0.18); }
+    .hotspot { position: absolute; z-index: 6; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; background: rgba(230,66,35,0.9); color: #fff; font-family: var(--mono); font-size: 0.46rem; display: grid; place-items: center; cursor: pointer; opacity: 0; transform: scale(0.5); transition: opacity 0.4s ease 0.6s, transform 0.4s ease 0.6s; box-shadow: 0 0 0 5px rgba(230,66,35,0.18); }
     .stage.open .hotspot { opacity: 1; transform: scale(1); }
     .hotspot:hover, .hotspot.on { background: var(--amber); border-color: #2a2d2c; }
-    .hotspot span { position: absolute; left: 26px; top: -2px; white-space: nowrap; background: rgba(32,40,43,0.92); color: #fff; font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.06em; padding: 3px 6px; border-radius: 3px; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+    .hotspot span { position: absolute; left: 24px; top: -2px; white-space: nowrap; background: rgba(32,40,43,0.92); color: #fff; font-family: var(--mono); font-size: 0.48rem; letter-spacing: 0.06em; padding: 3px 5px; border-radius: 3px; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
     .hotspot:hover span, .hotspot.on span { opacity: 1; }
-    .inside-caption { max-width: 480px; margin: 14px auto 0; background: var(--paper); border-left: 3px solid var(--red); padding: 10px 12px; font-size: 0.8rem; line-height: 1.5; color: rgba(47,58,61,0.8); }
+    .inside-caption { max-width: 400px; margin: 12px auto 0; background: var(--paper); border-left: 3px solid var(--red); padding: 9px 11px; font-size: 0.76rem; line-height: 1.5; color: rgba(47,58,61,0.8); }
     .inside-caption b { color: var(--ink); }
-    .section { padding: 46px 0 10px; }
+    .section { padding: 44px 0 10px; }
+    h2 { font-family: var(--slab); font-size: clamp(1.6rem, 2.8vw, 2.3rem); line-height: 1.08; letter-spacing: -0.025em; font-weight: 700; margin: 0 0 8px; color: var(--ink); }
     #quote { scroll-margin-top: 86px; }
-    h2 { font-family: var(--slab); font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.08; letter-spacing: -0.025em; font-weight: 700; margin: 0 0 10px; color: var(--ink); }
-    .sub { color: rgba(47,58,61,0.7); line-height: 1.6; max-width: 62ch; margin: 0 0 18px; font-size: 0.94rem; }
-    .quote-paper { background: var(--paper); border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 18px 40px rgba(47,58,61,0.12); max-width: 820px; margin: 0 auto; }
-    .quote-head { display: flex; justify-content: space-between; gap: 18px; padding: 20px 24px; border-bottom: 2px solid var(--slate); }
-    .quote-head .who { font-family: var(--slab); font-size: 1.1rem; font-weight: 700; color: var(--ink); }
-    .quote-head .meta { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.08em; color: rgba(47,58,61,0.6); text-align: right; line-height: 1.6; }
-    .quote-body { padding: 18px 24px; }
-    table.bom { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
-    table.bom th { text-align: left; font-family: var(--mono); font-size: 0.52rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(47,58,61,0.5); font-weight: 500; padding: 0 8px 7px 0; border-bottom: 1px solid var(--line); }
+    .quote-paper { background: var(--paper); border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 18px 40px rgba(47,58,61,0.12); max-width: 840px; margin: 0 auto; }
+    .quote-head { display: flex; justify-content: space-between; gap: 18px; padding: 18px 24px; border-bottom: 2px solid var(--slate); }
+    .quote-head .who { font-family: var(--slab); font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+    .quote-head .subline { font-size: 0.76rem; color: rgba(47,58,61,0.6); margin-top: 3px; }
+    .quote-head .meta { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.06em; color: rgba(47,58,61,0.6); text-align: right; line-height: 1.7; }
+    .quote-body { padding: 16px 24px; }
+    table.bom { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+    table.bom th { text-align: left; font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(47,58,61,0.5); font-weight: 500; padding: 0 8px 6px 0; border-bottom: 1px solid var(--line); }
     table.bom th.num, table.bom td.num { text-align: right; }
-    table.bom td { padding: 7px 8px 7px 0; border-bottom: 1px solid rgba(47,58,61,0.08); color: #2c3538; }
+    table.bom td { padding: 6px 8px 6px 0; border-bottom: 1px solid rgba(47,58,61,0.08); color: #2c3538; }
     table.bom td.num { font-family: var(--mono); white-space: nowrap; }
-    .totals { display: grid; gap: 5px; margin-top: 14px; }
-    .tot { display: flex; justify-content: space-between; font-size: 0.84rem; padding: 3px 0; }
+    .totals { display: grid; gap: 4px; margin-top: 12px; }
+    .tot { display: flex; justify-content: space-between; font-size: 0.82rem; padding: 2px 0; }
     .tot .n { font-family: var(--mono); }
-    .tot.strong { font-size: 1.05rem; font-weight: 600; color: var(--ink); border-top: 1px solid var(--line); padding-top: 8px; }
-    .chip { display: inline-block; margin-top: 8px; font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.06em; background: rgba(63,163,77,0.14); color: #2c6b36; padding: 4px 8px; border-radius: 3px; }
-    .band { margin-top: 12px; background: rgba(47,58,61,0.05); border: 1px solid var(--line); padding: 9px 11px; font-size: 0.72rem; line-height: 1.5; color: rgba(47,58,61,0.75); }
-    .strip { background: var(--red); color: #fff; padding: 12px 24px; font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .tot.strong { font-size: 1.02rem; font-weight: 600; color: var(--ink); border-top: 1px solid var(--line); padding-top: 7px; margin-top: 4px; }
+    .tot.sub { color: rgba(47,58,61,0.65); font-size: 0.76rem; }
+    .chip { display: inline-block; margin-top: 7px; font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.05em; background: rgba(63,163,77,0.14); color: #2c6b36; padding: 4px 7px; border-radius: 3px; }
+    .chip.warn { background: rgba(230,66,35,0.12); color: #a12d15; }
+    .band { margin-top: 10px; background: rgba(47,58,61,0.05); border: 1px solid var(--line); padding: 8px 10px; font-size: 0.7rem; line-height: 1.5; color: rgba(47,58,61,0.75); }
+    .cost-detail { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .cost-detail summary { cursor: pointer; font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(47,58,61,0.6); list-style: none; }
+    .cost-detail summary::-webkit-details-marker { display: none; }
+    .cost-detail summary::after { content: " +"; color: var(--red); }
+    .cost-detail[open] summary::after { content: " –"; }
+    .cost-lines { margin-top: 8px; display: grid; gap: 3px; font-size: 0.72rem; }
+    .cost-lines div { display: flex; justify-content: space-between; }
+    .cost-lines .n { font-family: var(--mono); }
+    .strip { background: var(--red); color: #fff; padding: 11px 24px; font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.1em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .strip span:last-child { opacity: 0.8; }
-    .quote-foot { padding: 14px 24px 20px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .quote-foot .fine { font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.05em; color: rgba(47,58,61,0.5); max-width: 52ch; line-height: 1.5; }
+    .quote-foot { padding: 12px 24px 18px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .quote-foot .fine { font-family: var(--mono); font-size: 0.54rem; letter-spacing: 0.05em; color: rgba(47,58,61,0.5); max-width: 50ch; line-height: 1.5; }
     .quote-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .status { font-family: var(--mono); font-size: 0.62rem; color: var(--green); min-height: 1em; }
+    .status { font-family: var(--mono); font-size: 0.6rem; color: var(--green); min-height: 1em; padding: 0 24px 16px; }
     footer { border-top: 1px solid var(--line); padding: 22px 0 40px; }
     .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em; color: rgba(47,58,61,0.5); text-transform: uppercase; }
-    @media (max-width: 900px) { .main { grid-template-columns: 1fr; } .controls { position: static; } .stage { max-width: 420px; } }
+    @media (max-width: 900px) { .main { grid-template-columns: 1fr; } .controls { position: static; } .stage { max-width: 400px; } }
     @media print {
-      .bar, .hero, .controls, .stage-wrap, .section-head, footer { display: none !important; }
-      body { background: #fff; }
-      body::before { display: none; }
+      .bar, .hero, .controls, .stage-wrap, footer { display: none !important; }
+      body { background: #fff; } body::before { display: none; }
       .wrap { max-width: none; padding: 0; }
       .quote-paper { box-shadow: none; border: 0; max-width: none; }
     }
@@ -167,59 +174,161 @@
       <p class="eyebrow">Build · Open · Quote</p>
       <h1>Build the panel. Watch it come alive.</h1>
       <p class="lede">
-        Configure the service. The HMI updates. Open the door for the BOM. The quote is the
-        deliverable — printed, shared, or sent.
+        Project, panel, controls, commercial. The HMI follows you. Open the door for the BOM, and
+        the quote comes out the other side.
       </p>
     </section>
 
     <div class="main">
       <aside class="controls">
+        <div class="steps" id="steps">
+          <button class="step-btn on" data-step="1"><span class="n">01</span> Project</button>
+          <button class="step-btn" data-step="2"><span class="n">02</span> Panel</button>
+          <button class="step-btn" data-step="3"><span class="n">03</span> Control</button>
+          <button class="step-btn" data-step="4"><span class="n">04</span> Commercial</button>
+          <button class="step-btn" data-step="5"><span class="n">05</span> Commission</button>
+        </div>
+
         <div class="panel">
-          <div class="group">
-            <div class="label">Service</div>
-            <div class="seg" id="volt-seg">
-              <button data-volt="480 V" class="on">480 V</button>
-              <button data-volt="240 V">240 V</button>
-              <button data-volt="208 V">208 V</button>
+          <div class="step-pane on" data-pane="1">
+            <div class="group">
+              <div class="label">Customer</div>
+              <div class="field"><input id="customer" type="text" value="Acme Foods" placeholder="Customer name" /></div>
             </div>
-            <div class="seg" style="margin-top:6px" id="phase-seg">
-              <button data-phase="3" class="on">3-phase</button>
-              <button data-phase="1">1-phase</button>
+            <div class="group">
+              <div class="label">Project</div>
+              <div class="field"><input id="project" type="text" value="Line 4 retrofit" placeholder="Project name" /></div>
             </div>
-          </div>
-          <div class="group">
-            <div class="label">Enclosure</div>
-            <div class="seg" id="nema-seg">
-              <button data-nema="12">NEMA 12</button>
-              <button data-nema="4X" class="on">NEMA 4X</button>
+            <div class="group">
+              <div class="label">Industry</div>
+              <div class="seg" id="industry-seg">
+                <button data-industry="food" class="on">Food &amp; Bev</button>
+                <button data-industry="mfg">Manufacturing</button>
+                <button data-industry="water">Water</button>
+                <button data-industry="pharma">Pharma</button>
+              </div>
             </div>
-            <div class="seg" style="margin-top:6px" id="size-seg">
-              <button data-size="small">Small</button>
-              <button data-size="medium" class="on">Medium</button>
-              <button data-size="large">Large</button>
+            <div class="group">
+              <div class="label">Product</div>
+              <div class="seg" id="product-seg">
+                <button data-product="panel" class="on">Control panel</button>
+                <button data-product="skid">Skid</button>
+                <button data-product="retrofit">Retrofit</button>
+              </div>
             </div>
-          </div>
-          <div class="group">
-            <div class="label">Control</div>
-            <div class="row">
-              <div class="field"><label for="io">I/O count</label><input id="io" type="number" min="0" max="128" value="16" /></div>
-              <div class="field"><label for="vfds">Drives</label><input id="vfds" type="number" min="0" max="12" value="0" /></div>
-            </div>
-            <div class="field"><label for="hp">Drive size (each)</label>
-              <select id="hp"><option>1 hp</option><option>3 hp</option><option selected>5 hp</option><option>10 hp</option><option>20 hp</option></select>
-            </div>
-          </div>
-          <div class="group">
-            <div class="label">Timing</div>
-            <div class="field"><label for="needby">Need by</label>
-              <select id="needby"><option>6 weeks</option><option selected>8 weeks</option><option>12 weeks</option><option>Not sure</option></select>
+            <div class="group">
+              <div class="label">Scope</div>
+              <div class="seg" id="scope-seg">
+                <button data-scope="design" class="on">Design &amp; supply</button>
+                <button data-scope="supply">Supply only</button>
+                <button data-scope="install">Supply &amp; install</button>
+              </div>
             </div>
           </div>
-          <div style="margin-top:14px">
-            <button class="btn btn-dark" id="open-panel">Commission the panel</button>
+
+          <div class="step-pane" data-pane="2">
+            <div class="group">
+              <div class="label">Service</div>
+              <div class="seg" id="volt-seg">
+                <button data-volt="480 V" class="on">480 V</button>
+                <button data-volt="240 V">240 V</button>
+                <button data-volt="208 V">208 V</button>
+              </div>
+              <div class="seg" style="margin-top:6px" id="phase-seg">
+                <button data-phase="3" class="on">3-phase</button>
+                <button data-phase="1">1-phase</button>
+              </div>
+              <div class="field"><label for="disconnect">Disconnect</label>
+                <select id="disconnect"><option value="100">100 A</option><option value="200" selected>200 A</option><option value="400">400 A</option><option value="600">600 A</option></select>
+              </div>
+            </div>
+            <div class="group">
+              <div class="label">Enclosure</div>
+              <div class="seg" id="nema-seg">
+                <button data-nema="12">NEMA 12</button>
+                <button data-nema="4X" class="on">NEMA 4X</button>
+              </div>
+              <div class="seg" style="margin-top:6px" id="size-seg">
+                <button data-size="small">Small</button>
+                <button data-size="medium" class="on">Medium</button>
+                <button data-size="large">Large</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-pane" data-pane="3">
+            <div class="group">
+              <div class="label">Platform</div>
+              <div class="seg" id="plc-seg">
+                <button data-plc="Allen-Bradley" class="on">Allen-Bradley</button>
+                <button data-plc="IDEC">IDEC</button>
+                <button data-plc="Open">Open</button>
+              </div>
+              <div class="field"><label for="hmi">HMI</label>
+                <select id="hmi"><option value="7&quot;">7 in</option><option value="10&quot;" selected>10 in</option><option value="15&quot;">15 in</option></select>
+              </div>
+            </div>
+            <div class="group">
+              <div class="label">I/O</div>
+              <div class="row">
+                <div class="field"><label for="di">Digital in</label><input id="di" type="number" min="0" max="128" value="16" /></div>
+                <div class="field"><label for="do">Digital out</label><input id="do" type="number" min="0" max="128" value="12" /></div>
+              </div>
+              <div class="row">
+                <div class="field"><label for="ai">Analog in</label><input id="ai" type="number" min="0" max="64" value="4" /></div>
+                <div class="field"><label for="ao">Analog out</label><input id="ao" type="number" min="0" max="64" value="2" /></div>
+              </div>
+            </div>
+            <div class="group">
+              <div class="label">Drives</div>
+              <div class="row">
+                <div class="field"><label for="vfds">Count</label><input id="vfds" type="number" min="0" max="12" value="2" /></div>
+                <div class="field"><label for="hp">Size (each)</label>
+                  <select id="hp"><option value="1 hp">1 hp</option><option value="3 hp">3 hp</option><option value="5 hp" selected>5 hp</option><option value="10 hp">10 hp</option><option value="20 hp">20 hp</option></select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-pane" data-pane="4">
+            <div class="group">
+              <div class="label">Labor rates ($/h)</div>
+              <div class="row">
+                <div class="field"><label for="rate-eng">Engineering</label><input id="rate-eng" type="number" min="0" value="60" /></div>
+                <div class="field"><label for="rate-prod">Production</label><input id="rate-prod" type="number" min="0" value="35" /></div>
+              </div>
+              <div class="row">
+                <div class="field"><label for="rate-prog">Programming</label><input id="rate-prog" type="number" min="0" value="85" /></div>
+                <div class="field"><label for="rate-test">Testing</label><input id="rate-test" type="number" min="0" value="85" /></div>
+              </div>
+            </div>
+            <div class="group">
+              <div class="label">Pricing</div>
+              <div class="row">
+                <div class="field"><label for="overhead">Overhead %</label><input id="overhead" type="number" min="0" max="100" value="19" /></div>
+                <div class="field"><label for="margin">Margin %</label><input id="margin" type="number" min="0" max="90" value="28" /></div>
+              </div>
+              <div class="row">
+                <div class="field"><label for="discount">Discount %</label><input id="discount" type="number" min="0" max="100" value="0" /></div>
+                <div class="field"><label for="tax">Tax %</label><input id="tax" type="number" min="0" max="100" value="0" /></div>
+              </div>
+              <div class="field"><label for="validity">Validity (days)</label><input id="validity" type="number" min="1" max="365" value="30" /></div>
+            </div>
+          </div>
+
+          <div class="step-pane" data-pane="5">
+            <div class="review" id="review"></div>
+            <div style="margin-top:14px">
+              <button class="btn btn-dark" id="commission">Commission the panel</button>
+            </div>
+          </div>
+
+          <div class="wizard-nav">
+            <button class="btn btn-ghost" id="back" hidden>Back</button>
+            <button class="btn btn-dark" id="next">Next</button>
           </div>
         </div>
-        <p class="hint">Example pricing · no upload</p>
+        <p style="text-align:center;font-family:var(--mono);font-size:0.55rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(47,58,61,0.5);margin-top:9px">Example pricing · no upload</p>
       </aside>
 
       <div class="stage-wrap">
@@ -227,11 +336,11 @@
           <div class="cabinet">
             <div class="inside">
               <img src="assets/panel-inside.png" alt="Inside the control panel: breakers, PLC, terminals, wiring" />
-              <button class="hotspot" style="left:20%;top:18%" data-name="PLC" data-qty="1" data-price="420" data-cat="Controls"><span>PLC</span>+</button>
-              <button class="hotspot" style="left:14%;top:58%" data-name="HMI" data-qty="1" data-price="850" data-cat="Controls"><span>HMI</span>+</button>
-              <button class="hotspot" style="left:47%;top:53%" data-name="VFD" data-qty="0" data-price="0" data-cat="Drives"><span>VFD</span>+</button>
-              <button class="hotspot" style="left:65%;top:31%" data-name="Terminals" data-qty="1" data-price="349" data-cat="Wiring"><span>Terminals</span>+</button>
-              <button class="hotspot" style="left:69%;top:8%" data-name="Disconnect" data-qty="1" data-price="232" data-cat="Power"><span>Disconnect</span>+</button>
+              <button class="hotspot" style="left:20%;top:18%" data-name="PLC" data-cat="Controls"><span>PLC</span>+</button>
+              <button class="hotspot" style="left:14%;top:58%" data-name="HMI" data-cat="Controls"><span>HMI</span>+</button>
+              <button class="hotspot" style="left:47%;top:53%" data-name="VFD" data-cat="Drives"><span>VFD</span>+</button>
+              <button class="hotspot" style="left:65%;top:31%" data-name="Terminals" data-cat="Wiring"><span>Terminals</span>+</button>
+              <button class="hotspot" style="left:69%;top:8%" data-name="Disconnect" data-cat="Power"><span>Disconnect</span>+</button>
               <div class="stamp" id="stamp"></div>
             </div>
             <div class="door" id="door">
@@ -252,7 +361,7 @@
             </div>
           </div>
         </div>
-        <div class="inside-caption" id="caption"><b>Inside the panel.</b> Hover a marker to see what's behind the door.</div>
+        <div class="inside-caption" id="caption"><b>Front of the panel.</b> The HMI shows the step you're on.</div>
       </div>
     </div>
 
@@ -261,9 +370,9 @@
         <div class="quote-head">
           <div>
             <div class="who">Pinteq Quote</div>
-            <div class="mono" style="font-family:var(--mono);font-size:0.6rem;letter-spacing:0.08em;color:rgba(47,58,61,0.55);margin-top:3px">CPQ-01 · CONFIGURED PANEL</div>
+            <div class="subline" id="q-who">Acme Foods · Line 4 retrofit</div>
           </div>
-          <div class="meta" id="q-meta">480 V · 3Ø<br>16 I/O · 0 drives<br>8 weeks</div>
+          <div class="meta" id="q-meta"></div>
         </div>
         <div class="quote-body">
           <table class="bom">
@@ -272,10 +381,18 @@
           </table>
           <div class="totals">
             <div class="tot"><span>Cost</span><span class="n" id="cost">—</span></div>
+            <div class="tot"><span>Material + labor + overhead + freight</span><span class="n" id="cost-note">—</span></div>
             <div class="tot strong"><span>Indicative sell</span><span class="n" id="sell">—</span></div>
+            <div class="tot sub" id="discount-row" hidden><span>Discount</span><span class="n" id="discount-amt">—</span></div>
+            <div class="tot sub" id="tax-row" hidden><span>Tax</span><span class="n" id="tax-amt">—</span></div>
+            <div class="tot strong" id="total-row" hidden><span>Total</span><span class="n" id="total">—</span></div>
           </div>
-          <div class="chip" id="margin">28% target margin · above the 15% floor</div>
-          <div class="band"><b>Planning estimate ±25%.</b> Example pricing and standard labor; your part costs replace these in the review. Not a binding quote.</div>
+          <div class="chip" id="margin-chip">—</div>
+          <div class="band"><b>Planning estimate.</b> Example pricing and standard labor; your part costs replace these in the review. Not a binding quote.</div>
+          <details class="cost-detail">
+            <summary>Cost detail</summary>
+            <div class="cost-lines" id="cost-lines"></div>
+          </details>
         </div>
         <div class="strip"><span>Designed to UL 508A · NFPA 79 · NECA 91 documentation</span><span>Not a certification</span></div>
         <div class="quote-foot">
@@ -286,7 +403,7 @@
             <button class="btn btn-red" id="restart">Start over</button>
           </div>
         </div>
-        <div style="padding:0 24px 18px"><div class="status" id="status"></div></div>
+        <div class="status" id="status"></div>
       </div>
     </section>
   </main>
@@ -302,96 +419,216 @@
   <script>
     const $ = (id) => document.getElementById(id);
     const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
-    const state = { volt: "480 V", phase: "3", nema: "4X", size: "medium", io: 16, vfds: 0, hp: "5 hp", needBy: "8 weeks" };
+    const today = new Date();
+    const DEFAULT = {
+      step: 1, commissioned: false,
+      customer: "Acme Foods", project: "Line 4 retrofit",
+      industry: "food", product: "panel", scope: "design",
+      volt: "480 V", phase: "3", disconnect: "200", nema: "4X", size: "medium",
+      plc: "Allen-Bradley", hmi: '10"', di: 16, do: 12, ai: 4, ao: 2, vfds: 2, hp: "5 hp",
+      rateEng: 60, rateProd: 35, rateProg: 85, rateTest: 85,
+      overhead: 19, margin: 28, discount: 0, tax: 0, validity: 30,
+    };
+    let state = { ...DEFAULT };
 
     const SIZE_FACTOR = { small: 1, medium: 1.6, large: 2.4 };
     const VOLT_FACTOR = { "480 V": 1, "240 V": 1.08, "208 V": 1.12 };
     const HP_FACTOR = { "1 hp": 0.45, "3 hp": 0.72, "5 hp": 1, "10 hp": 1.55, "20 hp": 2.6 };
     const PHASE_FACTOR = { "3": 1, "1": 0.9 };
+    const DISCONNECT_PRICE = { "100": 145, "200": 232, "400": 420, "600": 680 };
+    const HMI_PRICE = { '7"': 612, '10"': 850, '15"': 1400 };
+    const PLC_FACTOR = { "Allen-Bradley": 1.25, "IDEC": 1, "Open": 0.85 };
+    const INDUSTRY_LABEL = { food: "Food & Bev", mfg: "Manufacturing", water: "Water", pharma: "Pharma" };
+    const PRODUCT_LABEL = { panel: "Control panel", skid: "Skid", retrofit: "Retrofit" };
+    const SCOPE_LABEL = { design: "Design & supply", supply: "Supply only", install: "Supply & install" };
 
     function estimate() {
       const sf = SIZE_FACTOR[state.size];
-      const io = Math.max(0, Math.min(128, Number(state.io) || 0));
-      const vfds = Math.max(0, Math.min(12, Number(state.vfds) || 0));
+      const di = Math.max(0, Number(state.di) || 0);
+      const dout = Math.max(0, Number(state.do) || 0);
+      const ai = Math.max(0, Number(state.ai) || 0);
+      const ao = Math.max(0, Number(state.ao) || 0);
+      const io = di + dout + ai + ao;
+      const vfds = Math.max(0, Number(state.vfds) || 0);
       const phaseF = PHASE_FACTOR[state.phase] || 1;
       const enclosure = 380 * sf + (state.nema === "4X" ? 1200 : 0);
-      const plc = io <= 16 ? 420 : io <= 32 ? 650 : 1200;
-      const hmi = state.size === "small" ? 612 : state.size === "medium" ? 850 : 1400;
+      const disconnect = DISCONNECT_PRICE[state.disconnect] || 232;
       const psu = 128 * sf;
-      const disconnect = 145 * sf * (state.phase === "1" ? 0.85 : 1);
+      const plcBase = io <= 16 ? 420 : io <= 32 ? 650 : 1200;
+      const plc = plcBase * (PLC_FACTOR[state.plc] || 1);
+      const hmi = HMI_PRICE[state.hmi] || 850;
       const terminals = 48 * sf + io * 2;
       const misc = 150 * sf;
       const driveUnit = 510 * sf * (VOLT_FACTOR[state.volt] || 1) * (HP_FACTOR[state.hp] || 1) * phaseF;
       const drives = vfds * driveUnit;
-      const material = enclosure + plc + hmi + psu + disconnect + terminals + misc + drives;
-      const laborHours = 6 + io * 0.5 + vfds * 2;
-      const assemblyHours = Math.round(laborHours * 0.7 * 10) / 10;
-      const programmingHours = Math.round((laborHours - assemblyHours) * 10) / 10;
-      const labor = assemblyHours * 85 + programmingHours * 95;
+      const material = enclosure + disconnect + psu + plc + hmi + terminals + misc + drives;
+
+      const hours = {
+        engineering: 2 + io * 0.08 + vfds * 0.5 + (state.plc === "Allen-Bradley" ? 1 : 0),
+        production: 6 + io * 0.35 + vfds * 1.2,
+        programming: 2 + io * 0.1 + vfds * 0.6 + (state.hmi === '15"' ? 1 : 0),
+        testing: 1 + vfds * 0.3 + io * 0.03,
+      };
+      const labor = hours.engineering * state.rateEng + hours.production * state.rateProd + hours.programming * state.rateProg + hours.testing * state.rateTest;
+      const overheadCost = (material + labor) * (state.overhead / 100);
       const freight = 180;
-      const cost = material + labor + freight;
-      const sell = cost / 0.72;
+      const cost = material + labor + overheadCost + freight;
+      const margin = state.margin / 100;
+      const sell = cost / (1 - margin);
+      const discount = sell * (state.discount / 100);
+      const net = sell - discount;
+      const tax = net * (state.tax / 100);
+      const total = net + tax;
+      const effective = net > 0 ? ((net - cost) / net) * 100 : 0;
+
       const items = [
         { name: `Enclosure — NEMA ${state.nema}`, qty: 1, unit: enclosure },
-        { name: "Disconnect", qty: 1, unit: disconnect },
+        { name: `Disconnect — ${state.disconnect} A`, qty: 1, unit: disconnect },
         { name: "24V power supply", qty: 1, unit: psu },
-        { name: "PLC", qty: 1, unit: plc },
-        { name: "HMI", qty: 1, unit: hmi },
+        { name: `PLC — ${state.plc}`, qty: 1, unit: plc },
+        { name: `HMI — ${state.hmi} in`, qty: 1, unit: hmi },
         { name: "Terminals, wire, misc", qty: 1, unit: terminals + misc },
       ];
       if (vfds) items.push({ name: `VFD (${state.volt}, ${state.phase}Ø, ${state.hp})`, qty: vfds, unit: driveUnit });
-      items.push({ name: `Assembly labor — ${assemblyHours} h`, qty: 1, unit: assemblyHours * 85 });
-      items.push({ name: `Programming labor — ${programmingHours} h`, qty: 1, unit: programmingHours * 95 });
+      items.push({ name: `Engineering — ${hours.engineering.toFixed(1)} h @ ${state.rateEng}`, qty: 1, unit: hours.engineering * state.rateEng });
+      items.push({ name: `Production — ${hours.production.toFixed(1)} h @ ${state.rateProd}`, qty: 1, unit: hours.production * state.rateProd });
+      items.push({ name: `Programming — ${hours.programming.toFixed(1)} h @ ${state.rateProg}`, qty: 1, unit: hours.programming * state.rateProg });
+      items.push({ name: `Testing — ${hours.testing.toFixed(1)} h @ ${state.rateTest}`, qty: 1, unit: hours.testing * state.rateTest });
+      items.push({ name: `Overhead — ${state.overhead}%`, qty: 1, unit: overheadCost });
       items.push({ name: "Freight", qty: 1, unit: freight });
-      return { items, cost, sell, assemblyHours, programmingHours };
+
+      return { items, material, labor, overheadCost, freight, cost, sell, discount, net, tax, total, effective, hours, io, vfds };
     }
 
-    function render() {
-      if (state.volt === "480 V" && state.phase === "1") state.phase = "3";
-      const e = estimate();
+    function renderScreen() {
+      const step = state.step;
+      let lines;
+      if (step === 1) lines = ["PROJECT", state.customer.toUpperCase().slice(0, 14), INDUSTRY_LABEL[state.industry].toUpperCase()];
+      else if (step === 2) lines = [`${state.volt} · ${state.phase}Ø`, `${state.disconnect} A`, `NEMA ${state.nema} · ${state.size.toUpperCase()}`];
+      else if (step === 3) lines = [state.plc.toUpperCase().slice(0, 13), `${state.hmi} HMI`, `${Number(state.di) + Number(state.do) + Number(state.ai) + Number(state.ao)} I/O · ${state.vfds} DR`];
+      else if (step === 4) lines = [`MARGIN ${state.margin}%`, `OVH ${state.overhead}%`, `DISC ${state.discount}%`];
+      else lines = state.commissioned ? ["COMMISSIONED", "CPQ-01", "READY"] : ["READY", "COMMISSION", "CPQ-01"];
+      $("screen").innerHTML = [`<div class="big">PINTEQ CPQ</div>`, ...lines, `<div class="dim">STEP ${step} / 5</div>`].join("<br>");
+    }
 
-      $("screen").innerHTML = [
-        `<div class="big">PINTEQ CPQ</div>`,
-        `✓ ${state.volt} · ${state.phase}Ø`,
-        `✓ NEMA ${state.nema} · ${state.size.slice(0, 3).toUpperCase()}`,
-        `✓ ${state.io} I/O · ${state.vfds} DR`,
-        `<div class="dim">STATUS: READY</div>`,
-      ].join("<br>");
+    function renderReview() {
+      const e = estimate();
+      $("review").innerHTML = [
+        ["Customer", state.customer || "—"],
+        ["Project", state.project || "—"],
+        ["Scope", `${PRODUCT_LABEL[state.product]} · ${SCOPE_LABEL[state.scope]}`],
+        ["Service", `${state.volt} · ${state.phase}Ø · ${state.disconnect} A`],
+        ["Enclosure", `NEMA ${state.nema} · ${state.size}`],
+        ["Control", `${state.plc} · ${state.hmi} HMI · ${e.io} I/O · ${e.vfds} drives`],
+        ["Commercial", `${state.margin}% margin · ${state.overhead}% overhead · ${state.discount}% disc`],
+        ["Estimate", money(e.sell)],
+      ].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
+    }
+
+    function renderQuote() {
+      const e = estimate();
+      $("q-who").textContent = `${state.customer || "Customer"} · ${state.project || "Project"}`;
+      const valid = new Date(today.getTime() + state.validity * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      $("q-meta").innerHTML = `CQ-2601-104 · Rev A<br>${today.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}<br>Valid ${valid}`;
+
+      $("bom").innerHTML = e.items.map((i) => `<tr><td>${i.name}</td><td class="num">${i.qty}</td><td class="num">${money(i.unit)}</td><td class="num">${money(i.qty * i.unit)}</td></tr>`).join("");
+      $("cost").textContent = money(e.cost);
+      $("cost-note").textContent = `${money(e.material)} + ${money(e.labor)} + ${money(e.overheadCost)} + ${money(e.freight)}`;
+      $("sell").textContent = money(e.sell);
+
+      $("discount-row").hidden = !e.discount;
+      $("discount-amt").textContent = e.discount ? `− ${money(e.discount)}` : "";
+      $("tax-row").hidden = !e.tax;
+      $("tax-amt").textContent = e.tax ? money(e.tax) : "";
+      $("total-row").hidden = !(e.discount || e.tax);
+      $("total").textContent = money(e.total);
+
+      const floor = 15;
+      $("margin-chip").textContent = `${e.effective.toFixed(1)}% effective margin · floor ${floor}%`;
+      $("margin-chip").className = e.effective < floor ? "chip warn" : "chip";
+
+      $("cost-lines").innerHTML = [
+        ["Material", e.material],
+        [`Engineering (${e.hours.engineering.toFixed(1)} h @ ${state.rateEng})`, e.hours.engineering * state.rateEng],
+        [`Production (${e.hours.production.toFixed(1)} h @ ${state.rateProd})`, e.hours.production * state.rateProd],
+        [`Programming (${e.hours.programming.toFixed(1)} h @ ${state.rateProg})`, e.hours.programming * state.rateProg],
+        [`Testing (${e.hours.testing.toFixed(1)} h @ ${state.rateTest})`, e.hours.testing * state.rateTest],
+        [`Overhead (${state.overhead}%)`, e.overheadCost],
+        ["Freight", e.freight],
+        ["Cost", e.cost],
+      ].map(([k, v]) => `<div><span>${k}</span><span class="n">${money(v)}</span></div>`).join("");
+    }
+
+    function renderStage() {
       $("np-service").textContent = `${state.volt} · ${state.phase}Ø`;
       $("np-nema").textContent = `NEMA ${state.nema}`;
       $("finish-tag").textContent = `NEMA ${state.nema}`;
       $("stage").dataset.finish = state.nema === "4X" ? "4x" : "12";
-      $("stamp").innerHTML = `<b>CPQ-01 · COMMISSIONED</b><br>${state.volt} ${state.phase}Ø · NEMA ${state.nema} · ${state.size}<br>${state.io} I/O · ${state.vfds} drive${state.vfds === 1 ? "" : "s"} · ${state.needBy}`;
-      $("q-meta").innerHTML = `${state.volt} · ${state.phase}Ø<br>NEMA ${state.nema} · ${state.io} I/O · ${state.vfds} drive${state.vfds === 1 ? "" : "s"}<br>${state.needBy}`;
-
-      $("bom").innerHTML = e.items.map((i) => {
-        const qty = i.name.includes("labor") ? "1" : i.qty;
-        return `<tr><td>${i.name}</td><td class="num">${qty}</td><td class="num">${money(i.unit)}</td><td class="num">${money(i.qty * i.unit)}</td></tr>`;
-      }).join("");
-      $("cost").textContent = money(e.cost);
-      $("sell").textContent = money(e.sell);
-
-      document.querySelectorAll("#volt-seg button").forEach((b) => b.classList.toggle("on", b.dataset.volt === state.volt));
-      document.querySelectorAll("#phase-seg button").forEach((b) => {
-        b.disabled = b.dataset.phase === "1" && state.volt === "480 V";
-        b.classList.toggle("on", b.dataset.phase === state.phase);
-      });
-      document.querySelectorAll("#nema-seg button").forEach((b) => b.classList.toggle("on", b.dataset.nema === state.nema));
-      document.querySelectorAll("#size-seg button").forEach((b) => b.classList.toggle("on", b.dataset.size === state.size));
-      $("io").value = state.io;
-      $("vfds").value = state.vfds;
-      $("hp").value = state.hp;
-      $("needby").value = state.needBy;
-
-      // VFD hotspot carries the live line
-      document.querySelectorAll(".hotspot").forEach((h) => {
-        if (h.dataset.name === "VFD") {
-          h.dataset.qty = state.vfds;
-          h.dataset.price = state.vfds ? Math.round(510 * SIZE_FACTOR[state.size] * (VOLT_FACTOR[state.volt] || 1) * (HP_FACTOR[state.hp] || 1) * (PHASE_FACTOR[state.phase] || 1)) : 0;
-          h.style.display = state.vfds ? "grid" : "none";
-        }
-      });
+      const e = estimate();
+      $("stamp").innerHTML = `<b>CPQ-01 · ${state.commissioned ? "COMMISSIONED" : "DRAFT"}</b><br>${state.customer || "Customer"} · ${state.project || "Project"}<br>${state.volt} ${state.phase}Ø · NEMA ${state.nema} · ${e.io} I/O · ${e.vfds} DR`;
     }
+
+    function render() {
+      if (state.volt === "480 V" && state.phase === "1") state.phase = "3";
+      document.querySelectorAll(".step-btn").forEach((b) => {
+        const n = Number(b.dataset.step);
+        b.classList.toggle("on", n === state.step);
+        b.classList.toggle("done", n < state.step || state.commissioned);
+      });
+      document.querySelectorAll(".step-pane").forEach((p) => p.classList.toggle("on", Number(p.dataset.pane) === state.step));
+      $("back").hidden = state.step === 1;
+      $("next").hidden = state.step === 5;
+      renderScreen();
+      renderReview();
+      renderQuote();
+      renderStage();
+      $("caption").innerHTML = state.commissioned
+        ? "<b>Commissioned.</b> Hover a marker for the line; the quote is below."
+        : state.step === 5
+          ? "<b>Ready to commission.</b> The inside is the payoff."
+          : "<b>Front of the panel.</b> The HMI shows the step you're on.";
+    }
+
+    function showStep(n) {
+      state.step = Math.max(1, Math.min(5, n));
+      render();
+    }
+
+    document.querySelectorAll(".step-btn").forEach((b) => b.addEventListener("click", () => showStep(Number(b.dataset.step))));
+    $("next").addEventListener("click", () => showStep(state.step + 1));
+    $("back").addEventListener("click", () => showStep(state.step - 1));
+
+    $("commission").addEventListener("click", () => {
+      if (!state.commissioned) {
+        state.commissioned = true;
+        $("stage").classList.add("open");
+        $("commission").textContent = "Take the quote";
+        render();
+      } else {
+        $("quote").scrollIntoView({ behavior: "smooth" });
+      }
+    });
+
+    function bindText(id, key) {
+      $(id).addEventListener("input", (e) => { state[key] = e.target.value; render(); });
+    }
+    bindText("customer", "customer");
+    bindText("project", "project");
+    bindText("rate-eng", "rateEng");
+    bindText("rate-prod", "rateProd");
+    bindText("rate-prog", "rateProg");
+    bindText("rate-test", "rateTest");
+
+    function bindNum(id, key) {
+      $(id).addEventListener("input", (e) => { state[key] = Number(e.target.value) || 0; render(); });
+    }
+    bindNum("di", "di"); bindNum("do", "do"); bindNum("ai", "ai"); bindNum("ao", "ao");
+    bindNum("vfds", "vfds"); bindNum("overhead", "overhead"); bindNum("margin", "margin");
+    bindNum("discount", "discount"); bindNum("tax", "tax"); bindNum("validity", "validity");
+
+    $("disconnect").addEventListener("change", (e) => { state.disconnect = e.target.value; render(); });
+    $("hmi").addEventListener("change", (e) => { state.hmi = e.target.value; render(); });
+    $("hp").addEventListener("change", (e) => { state.hp = e.target.value; render(); });
 
     function bindSeg(id, key) {
       document.querySelectorAll(`#${id} button`).forEach((b) => {
@@ -402,69 +639,74 @@
         });
       });
     }
+    bindSeg("industry-seg", "industry");
+    bindSeg("product-seg", "product");
+    bindSeg("scope-seg", "scope");
     bindSeg("volt-seg", "volt");
     bindSeg("phase-seg", "phase");
     bindSeg("nema-seg", "nema");
     bindSeg("size-seg", "size");
-    $("io").addEventListener("input", (e) => { state.io = Number(e.target.value) || 0; render(); });
-    $("vfds").addEventListener("input", (e) => { state.vfds = Number(e.target.value) || 0; render(); });
-    $("hp").addEventListener("change", (e) => { state.hp = e.target.value; render(); });
-    $("needby").addEventListener("change", (e) => { state.needBy = e.target.value; render(); });
+    bindSeg("plc-seg", "plc");
 
-    let commissioned = false;
-    $("open-panel").addEventListener("click", () => {
-      if (!commissioned) {
-        $("stage").classList.add("open");
-        commissioned = true;
-        $("open-panel").textContent = "Take the quote";
-        $("caption").innerHTML = "<b>Commissioned.</b> Hover a marker to see the line; the quote is below.";
-      } else {
-        $("quote").scrollIntoView({ behavior: "smooth" });
-      }
-    });
+    function syncSegs() {
+      const map = [["industry-seg", "industry"], ["product-seg", "product"], ["scope-seg", "scope"], ["volt-seg", "volt"], ["phase-seg", "phase"], ["nema-seg", "nema"], ["size-seg", "size"], ["plc-seg", "plc"]];
+      map.forEach(([id, key]) => {
+        document.querySelectorAll(`#${id} button`).forEach((b) => {
+          b.classList.toggle("on", b.dataset[key] === state[key]);
+          if (key === "phase") b.disabled = b.dataset.phase === "1" && state.volt === "480 V";
+        });
+      });
+      $("customer").value = state.customer;
+      $("project").value = state.project;
+      $("disconnect").value = state.disconnect;
+      $("hmi").value = state.hmi;
+      $("hp").value = state.hp;
+      $("di").value = state.di; $("do").value = state.do; $("ai").value = state.ai; $("ao").value = state.ao;
+      $("vfds").value = state.vfds;
+      $("rate-eng").value = state.rateEng; $("rate-prod").value = state.rateProd;
+      $("rate-prog").value = state.rateProg; $("rate-test").value = state.rateTest;
+      $("overhead").value = state.overhead; $("margin").value = state.margin;
+      $("discount").value = state.discount; $("tax").value = state.tax;
+      $("validity").value = state.validity;
+    }
 
     document.querySelectorAll(".hotspot").forEach((h) => {
       h.addEventListener("click", () => {
+        const e = estimate();
+        const line = { PLC: e.items[3], HMI: e.items[4], VFD: e.items.find((i) => i.name.startsWith("VFD")), Terminals: e.items[5], Disconnect: e.items[1] }[h.dataset.name];
         document.querySelectorAll(".hotspot").forEach((x) => x.classList.remove("on"));
         h.classList.add("on");
-        const qty = Number(h.dataset.qty);
-        const price = Number(h.dataset.price);
-        $("caption").innerHTML = qty
-          ? `<b>${h.dataset.name}</b> · ${qty} × ${money(price)} = ${money(qty * price)} · ${h.dataset.cat}`
-          : `<b>${h.dataset.name}</b> · add a drive to include it`;
+        $("caption").innerHTML = line
+          ? `<b>${h.dataset.name}</b> · ${line.qty} × ${money(line.unit)} = ${money(line.qty * line.unit)} · ${h.dataset.cat}`
+          : `<b>${h.dataset.name}</b> · not in this configuration`;
       });
     });
 
     $("print").addEventListener("click", () => window.print());
     $("share").addEventListener("click", async () => {
-      const snap = encodeURIComponent(btoa(JSON.stringify({ ...state, open: $("stage").classList.contains("open") })));
+      const snap = encodeURIComponent(btoa(JSON.stringify(state)));
       const url = `${location.href.split("#")[0]}#s=${snap}`;
-      try {
-        await navigator.clipboard.writeText(url);
-        $("status").textContent = "Quote link copied — send it to the team.";
-      } catch (_) {
-        $("status").textContent = url;
-      }
+      try { await navigator.clipboard.writeText(url); $("status").textContent = "Quote link copied — send it to the team."; }
+      catch (_) { $("status").textContent = url; }
     });
     $("restart").addEventListener("click", () => {
-      Object.assign(state, { volt: "480 V", phase: "3", nema: "4X", size: "medium", io: 16, vfds: 0, hp: "5 hp", needBy: "8 weeks" });
+      state = { ...DEFAULT };
       $("stage").classList.remove("open");
-      commissioned = false;
-      $("open-panel").textContent = "Commission the panel";
-      $("caption").innerHTML = "<b>Inside the panel.</b> Hover a marker to see what's behind the door.";
+      $("commission").textContent = "Commission the panel";
       $("status").textContent = "";
+      syncSegs();
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     const raw = location.hash.startsWith("#s=") ? location.hash.slice(3) : "";
     if (raw) {
-      try {
-        const snap = JSON.parse(atob(decodeURIComponent(raw)));
-        Object.assign(state, snap);
-        delete state.open;
-        if (snap.open) $("stage").classList.add("open");
-      } catch (_) {}
+      try { state = { ...DEFAULT, ...JSON.parse(atob(decodeURIComponent(raw))) }; } catch (_) {}
+    }
+    syncSegs();
+    if (state.commissioned) {
+      $("stage").classList.add("open");
+      $("commission").textContent = "Take the quote";
     }
     render();
   </script>
