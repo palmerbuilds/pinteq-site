@@ -48,7 +48,7 @@
     .nav a { font-size: 0.8rem; color: rgba(47,58,61,0.65); text-decoration: none; }
     .nav a:hover { color: var(--ink); }
     .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 26px 80px; }
-    .hero { padding: 48px 0 26px; }
+    .hero { padding: 38px 0 20px; }
     .eyebrow { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--red); margin: 0 0 14px; }
     h1 { font-family: var(--slab); font-size: clamp(2.2rem, 4.4vw, 3.4rem); line-height: 1.04; letter-spacing: -0.03em; font-weight: 700; margin: 0 0 14px; max-width: 24ch; color: var(--ink); }
     .lede { color: rgba(47,58,61,0.72); font-size: 1rem; line-height: 1.6; max-width: 58ch; margin: 0; }
@@ -75,7 +75,7 @@
     .btn-ghost { border-color: var(--line); color: var(--slate); }
     .btn-ghost:hover { border-color: var(--slate); }
     .stage-wrap { position: relative; }
-    .stage { perspective: 1500px; width: 100%; max-width: 480px; margin: 0 auto; }
+    .stage { perspective: 1500px; width: 100%; max-width: 400px; margin: 0 auto; }
     .cabinet { position: relative; width: 100%; aspect-ratio: 533 / 868; border-radius: 10px; background: #6f6a63; box-shadow: 0 30px 60px rgba(47,58,61,0.25), 0 0 0 10px #6f6a63, 0 0 0 12px #4d4a45; transform-style: preserve-3d; }
     .door { position: absolute; inset: 0; transform-origin: left center; transition: transform 1.1s cubic-bezier(.2,.7,.2,1); backface-visibility: hidden; border-radius: 6px; overflow: hidden; z-index: 3; }
     .door::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(255,255,255,0.16), transparent 35%, rgba(0,0,0,0.18)); pointer-events: none; }
@@ -84,6 +84,12 @@
     .inside { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; background: #2a2d2c; z-index: 1; }
     .inside > img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(0.95); }
     .inside::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.05), rgba(0,0,0,0.25)); pointer-events: none; }
+    .stage[data-finish="12"] .door-img { display: none; }
+    .stage[data-finish="12"] .door { background: linear-gradient(155deg, #dad8d1, #b9b7b0 55%, #a9a7a1); }
+    .stage[data-finish="12"] .door::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,0.02) 0 2px, transparent 2px 5px); pointer-events: none; z-index: 2; }
+    .finish-tag { position: absolute; left: 7%; top: 6%; z-index: 5; font-family: var(--mono); font-size: 0.44rem; letter-spacing: 0.12em; color: #2a2d2c; background: linear-gradient(180deg, #e7e1d3, #cfc8b8); border: 1px solid rgba(0,0,0,0.2); padding: 3px 6px; border-radius: 2px; }
+    .stamp { position: absolute; left: 7%; right: 7%; bottom: 7%; z-index: 7; background: rgba(24,29,31,0.86); border: 1px solid rgba(255,255,255,0.22); color: #f3ead7; font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.08em; line-height: 1.6; padding: 8px 10px; border-radius: 3px; opacity: 0; transform: translateY(6px); transition: opacity 0.4s ease 0.8s, transform 0.4s ease 0.8s; }
+    .stage.open .stamp { opacity: 1; transform: translateY(0); }
     .nameplate { position: absolute; left: 7%; bottom: 6%; width: 46%; background: linear-gradient(180deg, #d9d2c4, #bdb6a8); border: 1px solid rgba(0,0,0,0.25); border-radius: 2px; padding: 6px 8px; font-family: var(--mono); color: #23211d; font-size: 0.5rem; letter-spacing: 0.08em; line-height: 1.45; box-shadow: 0 1px 2px rgba(0,0,0,0.2) inset; z-index: 4; }
     .nameplate b { display: block; font-size: 0.62rem; letter-spacing: 0.18em; }
     .hmi { position: absolute; left: 8%; top: 21%; width: 56%; z-index: 5; }
@@ -183,7 +189,11 @@
           </div>
           <div class="group">
             <div class="label">Enclosure</div>
-            <div class="seg" id="size-seg">
+            <div class="seg" id="nema-seg">
+              <button data-nema="12">NEMA 12</button>
+              <button data-nema="4X" class="on">NEMA 4X</button>
+            </div>
+            <div class="seg" style="margin-top:6px" id="size-seg">
               <button data-size="small">Small</button>
               <button data-size="medium" class="on">Medium</button>
               <button data-size="large">Large</button>
@@ -206,7 +216,7 @@
             </div>
           </div>
           <div style="margin-top:14px">
-            <button class="btn btn-dark" id="open-panel">Open the panel</button>
+            <button class="btn btn-dark" id="open-panel">Commission the panel</button>
           </div>
         </div>
         <p class="hint">Example pricing · no upload</p>
@@ -222,10 +232,12 @@
               <button class="hotspot" style="left:47%;top:53%" data-name="VFD" data-qty="0" data-price="0" data-cat="Drives"><span>VFD</span>+</button>
               <button class="hotspot" style="left:65%;top:31%" data-name="Terminals" data-qty="1" data-price="349" data-cat="Wiring"><span>Terminals</span>+</button>
               <button class="hotspot" style="left:69%;top:8%" data-name="Disconnect" data-qty="1" data-price="232" data-cat="Power"><span>Disconnect</span>+</button>
+              <div class="stamp" id="stamp"></div>
             </div>
             <div class="door" id="door">
               <img class="door-img" src="assets/door.png" alt="Stainless panel door" />
-              <div class="nameplate"><b>PINTEQ</b>CPQ-01<br><span id="np-service">480 V · 3Ø</span></div>
+              <div class="finish-tag" id="finish-tag">NEMA 4X</div>
+              <div class="nameplate"><b>PINTEQ</b>CPQ-01<br><span id="np-service">480 V · 3Ø</span><br><span id="np-nema">NEMA 4X</span></div>
               <div class="hmi">
                 <img class="bezel" src="assets/hmi-bezel.png" alt="" />
                 <div class="screen" id="screen"></div>
@@ -239,9 +251,6 @@
               </div>
             </div>
           </div>
-        </div>
-        <div class="stage-actions">
-          <button class="btn btn-red" id="to-quote" hidden>Take the quote</button>
         </div>
         <div class="inside-caption" id="caption"><b>Inside the panel.</b> Hover a marker to see what's behind the door.</div>
       </div>
@@ -293,7 +302,7 @@
   <script>
     const $ = (id) => document.getElementById(id);
     const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
-    const state = { volt: "480 V", phase: "3", size: "medium", io: 16, vfds: 0, hp: "5 hp", needBy: "8 weeks" };
+    const state = { volt: "480 V", phase: "3", nema: "4X", size: "medium", io: 16, vfds: 0, hp: "5 hp", needBy: "8 weeks" };
 
     const SIZE_FACTOR = { small: 1, medium: 1.6, large: 2.4 };
     const VOLT_FACTOR = { "480 V": 1, "240 V": 1.08, "208 V": 1.12 };
@@ -305,7 +314,7 @@
       const io = Math.max(0, Math.min(128, Number(state.io) || 0));
       const vfds = Math.max(0, Math.min(12, Number(state.vfds) || 0));
       const phaseF = PHASE_FACTOR[state.phase] || 1;
-      const enclosure = 380 * sf;
+      const enclosure = 380 * sf + (state.nema === "4X" ? 1200 : 0);
       const plc = io <= 16 ? 420 : io <= 32 ? 650 : 1200;
       const hmi = state.size === "small" ? 612 : state.size === "medium" ? 850 : 1400;
       const psu = 128 * sf;
@@ -323,7 +332,7 @@
       const cost = material + labor + freight;
       const sell = cost / 0.72;
       const items = [
-        { name: "Enclosure", qty: 1, unit: enclosure },
+        { name: `Enclosure — NEMA ${state.nema}`, qty: 1, unit: enclosure },
         { name: "Disconnect", qty: 1, unit: disconnect },
         { name: "24V power supply", qty: 1, unit: psu },
         { name: "PLC", qty: 1, unit: plc },
@@ -343,14 +352,17 @@
 
       $("screen").innerHTML = [
         `<div class="big">PINTEQ CPQ</div>`,
-        `${state.volt} · ${state.phase}Ø`,
-        `${state.io} I/O`,
-        `${state.vfds} DR · ${state.hp}`,
-        `${state.needBy}`,
+        `✓ ${state.volt} · ${state.phase}Ø`,
+        `✓ NEMA ${state.nema} · ${state.size.slice(0, 3).toUpperCase()}`,
+        `✓ ${state.io} I/O · ${state.vfds} DR`,
         `<div class="dim">STATUS: READY</div>`,
       ].join("<br>");
       $("np-service").textContent = `${state.volt} · ${state.phase}Ø`;
-      $("q-meta").innerHTML = `${state.volt} · ${state.phase}Ø<br>${state.io} I/O · ${state.vfds} drive${state.vfds === 1 ? "" : "s"}<br>${state.needBy}`;
+      $("np-nema").textContent = `NEMA ${state.nema}`;
+      $("finish-tag").textContent = `NEMA ${state.nema}`;
+      $("stage").dataset.finish = state.nema === "4X" ? "4x" : "12";
+      $("stamp").innerHTML = `<b>CPQ-01 · COMMISSIONED</b><br>${state.volt} ${state.phase}Ø · NEMA ${state.nema} · ${state.size}<br>${state.io} I/O · ${state.vfds} drive${state.vfds === 1 ? "" : "s"} · ${state.needBy}`;
+      $("q-meta").innerHTML = `${state.volt} · ${state.phase}Ø<br>NEMA ${state.nema} · ${state.io} I/O · ${state.vfds} drive${state.vfds === 1 ? "" : "s"}<br>${state.needBy}`;
 
       $("bom").innerHTML = e.items.map((i) => {
         const qty = i.name.includes("labor") ? "1" : i.qty;
@@ -364,6 +376,7 @@
         b.disabled = b.dataset.phase === "1" && state.volt === "480 V";
         b.classList.toggle("on", b.dataset.phase === state.phase);
       });
+      document.querySelectorAll("#nema-seg button").forEach((b) => b.classList.toggle("on", b.dataset.nema === state.nema));
       document.querySelectorAll("#size-seg button").forEach((b) => b.classList.toggle("on", b.dataset.size === state.size));
       $("io").value = state.io;
       $("vfds").value = state.vfds;
@@ -391,19 +404,24 @@
     }
     bindSeg("volt-seg", "volt");
     bindSeg("phase-seg", "phase");
+    bindSeg("nema-seg", "nema");
     bindSeg("size-seg", "size");
     $("io").addEventListener("input", (e) => { state.io = Number(e.target.value) || 0; render(); });
     $("vfds").addEventListener("input", (e) => { state.vfds = Number(e.target.value) || 0; render(); });
     $("hp").addEventListener("change", (e) => { state.hp = e.target.value; render(); });
     $("needby").addEventListener("change", (e) => { state.needBy = e.target.value; render(); });
 
+    let commissioned = false;
     $("open-panel").addEventListener("click", () => {
-      $("stage").classList.add("open");
-      $("open-panel").hidden = true;
-      $("to-quote").hidden = false;
-      $("caption").innerHTML = "<b>The door is open.</b> Hover a marker to see the line; the quote is below.";
+      if (!commissioned) {
+        $("stage").classList.add("open");
+        commissioned = true;
+        $("open-panel").textContent = "Take the quote";
+        $("caption").innerHTML = "<b>Commissioned.</b> Hover a marker to see the line; the quote is below.";
+      } else {
+        $("quote").scrollIntoView({ behavior: "smooth" });
+      }
     });
-    $("to-quote").addEventListener("click", () => $("quote").scrollIntoView({ behavior: "smooth" }));
 
     document.querySelectorAll(".hotspot").forEach((h) => {
       h.addEventListener("click", () => {
@@ -429,10 +447,10 @@
       }
     });
     $("restart").addEventListener("click", () => {
-      Object.assign(state, { volt: "480 V", phase: "3", size: "medium", io: 16, vfds: 0, hp: "5 hp", needBy: "8 weeks" });
+      Object.assign(state, { volt: "480 V", phase: "3", nema: "4X", size: "medium", io: 16, vfds: 0, hp: "5 hp", needBy: "8 weeks" });
       $("stage").classList.remove("open");
-      $("open-panel").hidden = false;
-      $("to-quote").hidden = true;
+      commissioned = false;
+      $("open-panel").textContent = "Commission the panel";
       $("caption").innerHTML = "<b>Inside the panel.</b> Hover a marker to see what's behind the door.";
       $("status").textContent = "";
       render();
