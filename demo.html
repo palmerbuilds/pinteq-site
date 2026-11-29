@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pinteq — Distributor demo</title>
+  <meta name="description" content="Interactive model: three distributors, three offers per part, one margin. Synthetic catalog." />
+  <meta name="theme-color" content="#0a0b0d" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0b0d'/%3E%3Cpath d='M20 46V18h14a10 10 0 0 1 0 20h-6v8z' fill='%23c96f3f'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('js');</script>
+  <style>
+    :root {
+      --ink: #0a0b0d;
+      --ink-2: #101217;
+      --panel: #0e1014;
+      --paper: #f2ede3;
+      --paper-2: #e7dfd0;
+      --copper: #c96f3f;
+      --copper-2: #e08a55;
+      --sage: #7fa588;
+      --sage-ink: #3f6b4f;
+      --red: #d97757;
+      --muted: #9b968c;
+      --line: rgba(242, 237, 227, 0.13);
+      --sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(1100px 600px at 78% -12%, rgba(201, 111, 63, 0.14), transparent 62%);
+      z-index: 0;
+    }
+    main, header { position: relative; z-index: 1; }
+    a { color: inherit; }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px 26px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(10, 11, 13, 0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { font-family: var(--mono); letter-spacing: 0.26em; font-size: 0.8rem; text-decoration: none; }
+    .brand span { color: var(--copper); }
+    .bar .tag {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--copper-2);
+      border: 1px solid rgba(201, 111, 63, 0.35);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+    .bar a.back { font-size: 0.82rem; color: var(--muted); text-decoration: none; }
+    .bar a.back:hover { color: var(--paper); }
+
+    .wrap { width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 26px; }
+
+    .intro { padding: 54px 0 34px; }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--copper-2);
+      margin: 0 0 18px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.3rem);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      font-weight: 600;
+      margin: 0 0 16px;
+      max-width: 24ch;
+    }
+    .lede { color: #b7b1a6; font-size: 1rem; line-height: 1.6; max-width: 68ch; margin: 0; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr) 300px;
+      gap: 14px;
+      align-items: start;
+      padding-bottom: 18px;
+    }
+    @media (max-width: 1080px) { .workspace { grid-template-columns: 1fr 1fr; } .totals { grid-column: 1 / -1; } }
+    @media (max-width: 720px) { .workspace { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .panel h2 {
+      font-size: 0.72rem;
+      font-family: var(--mono);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+      margin: 0 0 16px;
+    }
+    .panel h2 + h2 { margin-top: 26px; }
+
+    .base-list { display: grid; gap: 8px; margin: 0 0 18px; }
+    .base-list div { display: flex; justify-content: space-between; gap: 10px; font-size: 0.84rem; color: #b7b1a6; }
+    .base-list .m { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
+
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-top: 1px solid var(--line);
+      font-size: 0.86rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .opt input { accent-color: var(--copper); width: 15px; height: 15px; }
+    .opt .price { margin-left: auto; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+
+    .rules { display: grid; gap: 6px; }
+    .rule {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .rule:has(input:checked) { border-color: rgba(201, 111, 63, 0.55); background: rgba(201, 111, 63, 0.08); }
+    .rule input { accent-color: var(--copper); }
+    .rule small { margin-left: auto; color: var(--muted); font-family: var(--mono); font-size: 0.64rem; }
+
+    .switch-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 0.8rem; color: #b7b1a6; cursor: pointer; }
+    .switch-row input { accent-color: var(--copper); width: 15px; height: 15px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+      padding: 0 10px 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    td { padding: 11px 10px 11px 0; border-bottom: 1px solid rgba(242, 237, 227, 0.07); vertical-align: middle; }
+    td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .part-name { font-weight: 500; }
+    .part-meta { display: block; color: var(--muted); font-size: 0.72rem; margin-top: 2px; }
+    .oos { color: var(--red); font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.04em; }
+
+    select {
+      appearance: none;
+      background: #16181d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239b968c'/%3E%3C/svg%3E") no-repeat right 10px center;
+      border: 1px solid var(--line);
+      color: var(--paper);
+      border-radius: 6px;
+      padding: 7px 28px 7px 9px;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      max-width: 100%;
+    }
+    select:focus { outline: 2px solid rgba(201, 111, 63, 0.5); outline-offset: 1px; }
+
+    .totals .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 0.86rem; color: #b7b1a6; }
+    .totals .row .v { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--paper); }
+    .totals .rule-line { border-top: 1px solid var(--line); margin: 8px 0; padding-top: 14px; }
+    .totals .cost { display: flex; justify-content: space-between; font-size: 1rem; font-weight: 600; padding: 4px 0 10px; }
+    .totals .sell { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0 2px; }
+    .totals .sell .v { font-family: var(--mono); font-size: 1.7rem; font-weight: 500; }
+    .margin-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.05em;
+      background: rgba(127, 165, 136, 0.16);
+      color: var(--sage);
+    }
+    .margin-chip.bad { background: rgba(217, 119, 87, 0.14); color: var(--red); }
+    .field { margin-top: 14px; }
+    .field label { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); margin-bottom: 6px; }
+    .field label b { font-family: var(--mono); color: var(--paper); font-weight: 500; }
+    input[type="range"] { width: 100%; accent-color: var(--copper); }
+    .hint { font-size: 0.72rem; color: var(--muted); line-height: 1.5; margin: 12px 0 0; }
+
+    .quote-section { padding: 30px 0 40px; }
+    .quote-section h2 { font-size: 1.3rem; margin: 0 0 6px; letter-spacing: -0.01em; }
+    .quote-section p { color: var(--muted); margin: 0 0 18px; font-size: 0.88rem; }
+    .doc {
+      background: linear-gradient(180deg, var(--paper), var(--paper-2));
+      color: #17130f;
+      border-radius: 8px;
+      padding: 30px 34px;
+      max-width: 720px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+      font-size: 0.82rem;
+    }
+    .doc-top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid rgba(23, 19, 15, 0.16); padding-bottom: 12px; margin-bottom: 16px; font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6257; }
+    .doc-client { font-weight: 600; font-size: 1rem; }
+    .doc-sub { color: #6b6257; margin: 2px 0 18px; }
+    .doc table { font-size: 0.8rem; }
+    .doc th { color: #6b6257; border-bottom: 1px solid rgba(23, 19, 15, 0.2); }
+    .doc td { border-bottom: 1px solid rgba(23, 19, 15, 0.1); color: #2a241d; }
+    .doc td.num { color: #17130f; }
+    .doc-total { display: flex; justify-content: space-between; padding: 6px 0; }
+    .doc-total .num { font-family: var(--mono); }
+    .doc-total.grand { font-size: 1.05rem; font-weight: 600; border-top: 1px solid rgba(23, 19, 15, 0.2); margin-top: 8px; padding-top: 12px; }
+    .doc-note { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(23, 19, 15, 0.16); color: #6b6257; font-size: 0.72rem; line-height: 1.55; }
+    .doc-note b { color: #2a241d; }
+
+    .notes { border-top: 1px solid var(--line); padding: 34px 0 60px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+    .notes h3 { font-size: 0.9rem; margin: 0 0 6px; }
+    .notes p { color: var(--muted); font-size: 0.84rem; line-height: 1.55; margin: 0; }
+    @media (max-width: 720px) { .notes { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="index.html">PINTEQ<span>.</span></a>
+    <span class="tag">Interactive demo · synthetic data</span>
+    <a class="back" href="index.html">← Back to site</a>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <p class="eyebrow">Distributor sourcing</p>
+      <h1>Three distributors. One part. Pick the source.</h1>
+      <p class="lede">
+        This is the quoting logic, not a picture of it. Every line is costed from a distributor
+        offer, and the margin moves when you change the source, the rule, or the consolidation.
+        The catalog is synthetic — in the pilot we import yours.
+      </p>
+    </section>
+
+    <section class="workspace" aria-label="Quote builder">
+      <div class="panel configure">
+        <h2>Build</h2>
+        <div class="base-list">
+          <div><span>Enclosure 48×36</span><span class="m">included</span></div>
+          <div><span>Terminal blocks ×24</span><span class="m">included</span></div>
+          <div><span>Nameplate</span><span class="m">included</span></div>
+        </div>
+        <label class="opt"><input type="checkbox" data-opt="disconnect" checked /> 100A disconnect <span class="price">+$145</span></label>
+        <label class="opt"><input type="checkbox" data-opt="psu" checked /> 24V power supply <span class="price">+$128</span></label>
+        <label class="opt"><input type="checkbox" data-opt="plc" checked /> PLC, 16 I/O <span class="price">+$420</span></label>
+        <label class="opt"><input type="checkbox" data-opt="hmi" checked /> 7" HMI <span class="price">+$612</span></label>
+        <label class="opt"><input type="checkbox" data-opt="vfd" /> VFD, 5 HP <span class="price">+$510</span></label>
+        <label class="opt"><input type="checkbox" data-opt="cooling" /> Cooling fan <span class="price">+$72</span></label>
+        <label class="opt"><input type="checkbox" data-opt="network" /> Managed switch <span class="price">+$265</span></label>
+
+        <h2>Sourcing</h2>
+        <div class="rules">
+          <label class="rule"><input type="radio" name="rule" value="cheapest" checked /> Cheapest in stock <small>per line</small></label>
+          <label class="rule"><input type="radio" name="rule" value="fastest" /> Fastest <small>per line</small></label>
+          <label class="rule"><input type="radio" name="rule" value="preferred" /> Preferred <small>Northline</small></label>
+        </div>
+        <label class="switch-row"><input type="checkbox" id="consolidate" /> Consolidate to one distributor</label>
+        <p class="hint" id="source-hint">Cheapest in stock: each line takes the lowest-cost offer with stock available.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Bill of materials</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Part</th><th>Source</th><th class="num">Lead</th><th class="num">Cost</th></tr>
+            </thead>
+            <tbody id="bom"></tbody>
+          </table>
+        </div>
+        <p class="hint" id="bom-note"></p>
+      </div>
+
+      <aside class="panel totals">
+        <h2>Quote</h2>
+        <div class="row"><span>Material</span><span class="v" id="t-material">—</span></div>
+        <div class="row"><span>Labor</span><span class="v" id="t-labor">—</span></div>
+        <div class="row"><span>Freight</span><span class="v" id="t-freight">—</span></div>
+        <div class="rule-line"></div>
+        <div class="cost"><span>Cost</span><span class="v" id="t-cost">—</span></div>
+
+        <div class="field">
+          <label>Target margin <b id="margin-label">28%</b></label>
+          <input type="range" id="margin" min="5" max="45" value="28" step="1" />
+        </div>
+        <div class="field">
+          <label>Discount <b id="discount-label">0%</b></label>
+          <input type="range" id="discount" min="0" max="30" value="0" step="1" />
+        </div>
+
+        <div class="sell"><span>Sell</span><span class="v" id="t-sell">—</span></div>
+        <div id="margin-status"></div>
+        <p class="hint" id="oos-warning" style="display:none;color:var(--red)"></p>
+        <p class="hint">Floor is 15%. The quote warns; it never silently accepts a below-floor price.</p>
+      </aside>
+    </section>
+
+    <section class="quote-section">
+      <h2>What the customer receives</h2>
+      <p>Line prices are allocated pro rata so the lines sum exactly to the total — the arithmetic shows its work.</p>
+      <div class="doc" id="doc">
+        <div class="doc-top"><span>Quote Q-2418</span><span id="doc-rev">Rev 1 · Draft</span></div>
+        <div class="doc-client">Northline Panels</div>
+        <div class="doc-sub">Line 4 retrofit — demo catalog</div>
+        <table>
+          <thead><tr><th>Item</th><th class="num">Amount</th></tr></thead>
+          <tbody id="doc-lines"></tbody>
+        </table>
+        <div class="doc-total"><span>Subtotal</span><span class="num" id="doc-subtotal">—</span></div>
+        <div class="doc-total"><span>Discount</span><span class="num" id="doc-discount">—</span></div>
+        <div class="doc-total grand"><span>Total</span><span class="num" id="doc-total">—</span></div>
+        <div class="doc-note">
+          <b>Terms:</b> 50% on order, net 30 on delivery. Lead time is the longest source lead.
+          Prices valid 30 days. Source data: synthetic demo catalog — no client data.
+        </div>
+      </div>
+    </section>
+
+    <section class="notes">
+      <div>
+        <h3>Offers per part</h3>
+        <p>Each part carries one offer per distributor — cost, lead time, stock. The cheapest is not always the one you can ship.</p>
+      </div>
+      <div>
+        <h3>Sourcing rules</h3>
+        <p>Cheapest in stock, fastest, or a preferred distributor. Override any line by hand and the margin recalculates.</p>
+      </div>
+      <div>
+        <h3>Your data, not ours</h3>
+        <p>In a pilot the vendor list, part numbers, and price files are imported from your distributors — configuration, not code.</p>
+      </div>
+    </section>
+
+    <p class="hint" style="padding-bottom:40px">Next in the prototype: <a href="rfq.html" style="color:var(--copper-2)">the 30-second RFQ →</a> · <a href="catalog.html" style="color:var(--copper-2)">spec search →</a></p>
+  </main>
+
+  <script>
+    const DISTRIBUTORS = {
+      northline: { name: "Northline Supply", terms: "Net 30", freight: 95 },
+      keystone: { name: "Keystone Distribution", terms: "Net 45", freight: 95 },
+      lakeshore: { name: "Lakeshore Components", terms: "Net 30", freight: 95 },
+    };
+
+    // cost in dollars, lead in days, stock in units
+    const PARTS = [
+      { id: "enclosure", name: "Enclosure, 48×36", meta: "NEMA 12, painted", offers: {
+        northline: { cost: 380, lead: 10, stock: 5 }, keystone: { cost: 365, lead: 15, stock: 1 }, lakeshore: { cost: 395, lead: 6, stock: 7 } } },
+      { id: "terminals", name: "Terminal blocks ×24", meta: "DIN rail", offers: {
+        northline: { cost: 48, lead: 3, stock: 40 }, keystone: { cost: 44, lead: 8, stock: 25 }, lakeshore: { cost: 52, lead: 1, stock: 30 } } },
+      { id: "nameplate", name: "Nameplate, engraved", meta: "anodized", offers: {
+        northline: { cost: 35, lead: 2, stock: 100 }, keystone: { cost: 32, lead: 7, stock: 50 }, lakeshore: { cost: 38, lead: 1, stock: 80 } } },
+      { id: "disconnect", name: "100A disconnect", meta: "non-fused", offers: {
+        northline: { cost: 145, lead: 4, stock: 20 }, keystone: { cost: 138, lead: 9, stock: 6 }, lakeshore: { cost: 150, lead: 1, stock: 9 } } },
+      { id: "psu", name: "24V power supply", meta: "5A, DIN", offers: {
+        northline: { cost: 128, lead: 4, stock: 15 }, keystone: { cost: 120, lead: 9, stock: 5 }, lakeshore: { cost: 135, lead: 1, stock: 11 } } },
+      { id: "plc", name: "PLC, 16 I/O", meta: "ethernet", offers: {
+        northline: { cost: 420, lead: 5, stock: 8 }, keystone: { cost: 398, lead: 12, stock: 2 }, lakeshore: { cost: 435, lead: 2, stock: 6 } } },
+      { id: "hmi", name: 'HMI, 7"', meta: "ethernet", offers: {
+        northline: { cost: 612, lead: 3, stock: 12 }, keystone: { cost: 588, lead: 10, stock: 0 }, lakeshore: { cost: 640, lead: 1, stock: 4 } } },
+      { id: "vfd", name: "VFD, 5 HP", meta: "three-phase", offers: {
+        northline: { cost: 510, lead: 7, stock: 3 }, keystone: { cost: 495, lead: 14, stock: 0 }, lakeshore: { cost: 525, lead: 2, stock: 5 } } },
+      { id: "fan", name: "Cooling fan", meta: "filtered", offers: {
+        northline: { cost: 72, lead: 6, stock: 10 }, keystone: { cost: 68, lead: 12, stock: 4 }, lakeshore: { cost: 75, lead: 2, stock: 8 } } },
+      { id: "switch", name: "Managed switch", meta: "8-port", offers: {
+        northline: { cost: 265, lead: 5, stock: 6 }, keystone: { cost: 250, lead: 11, stock: 2 }, lakeshore: { cost: 272, lead: 2, stock: 4 } } },
+    ];
+
+    const BASE = ["enclosure", "terminals", "nameplate"];
+    const OPTION_PARTS = { disconnect: ["disconnect"], psu: ["psu"], plc: ["plc"], hmi: ["hmi"], vfd: ["vfd"], cooling: ["fan"], network: ["switch"] };
+    const OPTION_LABOR = { plc: { hours: 4, rate: "prog" }, hmi: { hours: 2, rate: "prog" }, vfd: { hours: 2, rate: "asm" }, cooling: { hours: 0.5, rate: "asm" }, network: { hours: 1, rate: "prog" } };
+
+    const state = {
+      options: new Set(["disconnect", "psu", "plc", "hmi"]),
+      rule: "cheapest",
+      consolidate: false,
+      margin: 0.28,
+      discount: 0,
+      manual: {},
+      laborAsm: 85,
+      laborProg: 95,
+      floor: 0.15,
+    };
+
+    const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
+    const pct = (n) => (n * 100).toFixed(1) + "%";
+
+    function activeParts() {
+      const ids = [...BASE];
+      for (const [key, list] of Object.entries(OPTION_PARTS)) {
+        if (state.options.has(key)) ids.push(...list);
+      }
+      return ids.map((id) => PARTS.find((p) => p.id === id));
+    }
+
+    function laborCost() {
+      let asm = 6 * state.laborAsm;
+      let prog = 0;
+      for (const key of state.options) {
+        const l = OPTION_LABOR[key];
+        if (!l) continue;
+        if (l.rate === "prog") prog += l.hours * state.laborProg;
+        else asm += l.hours * state.laborAsm;
+      }
+      return { asm, prog, total: asm + prog };
+    }
+
+    function bestSingleDistributor(parts) {
+      let best = null;
+      for (const id of Object.keys(DISTRIBUTORS)) {
+        const total = parts.reduce((sum, p) => sum + p.offers[id].cost, 0);
+        if (!best || total < best.total) best = { id, total };
+      }
+      return best.id;
+    }
+
+    function chooseSource(part) {
+      if (state.consolidate) return state.consolidated;
+      if (state.manual[part.id]) return state.manual[part.id];
+      const offers = Object.entries(part.offers);
+      if (state.rule === "fastest") {
+        return offers.sort((a, b) => a[1].lead - b[1].lead || a[1].cost - b[1].cost)[0][0];
+      }
+      if (state.rule === "preferred" && part.offers.northline) return "northline";
+      const inStock = offers.filter(([, o]) => o.stock > 0).sort((a, b) => a[1].cost - b[1].cost);
+      const pool = inStock.length ? inStock : offers.sort((a, b) => a[1].cost - b[1].cost);
+      return pool[0][0];
+    }
+
+    function compute() {
+      const parts = activeParts();
+      state.consolidated = state.consolidate ? bestSingleDistributor(parts) : null;
+      const lines = parts.map((p) => {
+        const dist = chooseSource(p);
+        const offer = p.offers[dist];
+        return { id: p.id, name: p.name, meta: p.meta, dist, cost: offer.cost, lead: offer.lead, stock: offer.stock, manual: Boolean(state.manual[p.id]) };
+      });
+      const material = lines.reduce((s, l) => s + l.cost, 0);
+      const labor = laborCost();
+      const dists = new Set(lines.map((l) => l.dist));
+      const freight = dists.size * DISTRIBUTORS[Object.keys(DISTRIBUTORS)[0]].freight;
+      const cost = material + labor.total + freight;
+      const sellBefore = cost / (1 - state.margin);
+      const sell = sellBefore * (1 - state.discount);
+      const margin = sell > 0 ? (sell - cost) / sell : 0;
+      const lead = lines.reduce((m, l) => Math.max(m, l.lead), 0);
+      return { lines, material, labor, freight, cost, sellBefore, sell, margin, lead, dists: [...dists] };
+    }
+
+    function render() {
+      const r = compute();
+
+      // BOM
+      document.getElementById("bom").innerHTML = r.lines.map((l) => {
+        const options = Object.entries(PARTS.find((p) => p.id === l.id).offers)
+          .map(([id, o]) => `<option value="${id}" ${id === l.dist ? "selected" : ""}>${DISTRIBUTORS[id].name} — ${money(o.cost)} · ${o.lead}d${o.stock === 0 ? " · OOS" : ""}</option>`)
+          .join("");
+        const oos = l.stock === 0 ? ' <span class="oos">out of stock</span>' : "";
+        return `<tr>
+          <td><span class="part-name">${l.name}</span><span class="part-meta">${l.meta}${oos}</span></td>
+          <td><select data-line="${l.id}" ${state.consolidate ? "disabled" : ""} aria-label="Source for ${l.name}">${options}</select></td>
+          <td class="num">${l.lead}d</td>
+          <td class="num">${money(l.cost)}</td>
+        </tr>`;
+      }).join("");
+
+      document.querySelectorAll("select[data-line]").forEach((sel) => {
+        sel.addEventListener("change", (e) => {
+          state.manual[e.target.dataset.line] = e.target.value;
+          render();
+        });
+      });
+
+      document.getElementById("bom-note").textContent =
+        `${r.lines.length} lines · ${r.dists.length} distributor${r.dists.length > 1 ? "s" : ""} used · longest lead ${r.lead} days` +
+        (state.consolidate ? ` · consolidated on ${DISTRIBUTORS[state.consolidated].name}` : "");
+
+      // totals
+      document.getElementById("t-material").textContent = money(r.material);
+      document.getElementById("t-labor").textContent = money(r.labor.total);
+      document.getElementById("t-freight").textContent = money(r.freight);
+      document.getElementById("t-cost").textContent = money(r.cost);
+      document.getElementById("t-sell").textContent = money(r.sell);
+      document.getElementById("margin-label").textContent = Math.round(state.margin * 100) + "%";
+      document.getElementById("discount-label").textContent = Math.round(state.discount * 100) + "%";
+
+      const status = document.getElementById("margin-status");
+      const chip = document.createElement("div");
+      chip.className = "margin-chip" + (r.margin < state.floor ? " bad" : "");
+      chip.textContent = `${pct(r.margin)} margin · ${r.margin < state.floor ? "below 15% floor" : "above 15% floor"}`;
+      status.replaceChildren(chip);
+
+      const oos = r.lines.filter((l) => l.stock === 0);
+      const warn = document.getElementById("oos-warning");
+      if (oos.length) {
+        warn.style.display = "block";
+        warn.textContent = `${oos.length} line${oos.length > 1 ? "s" : ""} out of stock — change the source or turn off consolidation.`;
+      } else {
+        warn.style.display = "none";
+        warn.textContent = "";
+      }
+
+      // doc: allocate sell pro rata to cost
+      const rows = [
+        ...r.lines.map((l) => ({ label: `${l.name} — ${DISTRIBUTORS[l.dist].name}`, cost: l.cost })),
+        { label: "Assembly labor", cost: r.labor.asm },
+        { label: "Programming labor", cost: r.labor.prog },
+        { label: "Freight", cost: r.freight },
+      ].filter((x) => x.cost > 0);
+      const totalCost = rows.reduce((s, x) => s + x.cost, 0);
+      let allocated = 0;
+      const docLines = rows.map((x, i) => {
+        let amount = i === rows.length - 1 ? r.sell - allocated : Math.round(r.sell * (x.cost / totalCost));
+        allocated += amount;
+        return { label: x.label, amount };
+      });
+      document.getElementById("doc-lines").innerHTML = docLines.map((x) => `<tr><td>${x.label}</td><td class="num">${money(x.amount)}</td></tr>`).join("");
+      document.getElementById("doc-subtotal").textContent = money(r.sellBefore);
+      document.getElementById("doc-discount").textContent = state.discount > 0 ? "−" + money(r.sellBefore - r.sell) : "—";
+      document.getElementById("doc-total").textContent = money(r.sell);
+      document.getElementById("doc-rev").textContent = state.discount > 0 || state.manual && Object.keys(state.manual).length ? "Rev 3 · Draft" : "Rev 1 · Draft";
+
+      // hints
+      const hint = document.getElementById("source-hint");
+      hint.textContent = state.consolidate
+        ? "Consolidated: every line from the distributor with the lowest material total. Fewer drops, one invoice — but check stock."
+        : state.rule === "cheapest"
+          ? "Cheapest in stock: each line takes the lowest-cost offer that is actually available."
+          : state.rule === "fastest"
+            ? "Fastest: each line takes the shortest lead time; cost is whatever that costs."
+            : "Preferred: Northline first, with no fallback — change a line by hand if it is out of stock.";
+    }
+
+    document.querySelectorAll('input[data-opt]').forEach((el) => {
+      el.addEventListener("change", (e) => {
+        if (e.target.checked) state.options.add(e.target.dataset.opt);
+        else state.options.delete(e.target.dataset.opt);
+        render();
+      });
+    });
+    document.querySelectorAll('input[name="rule"]').forEach((el) => {
+      el.addEventListener("change", (e) => { state.rule = e.target.value; state.manual = {}; render(); });
+    });
+    document.getElementById("consolidate").addEventListener("change", (e) => { state.consolidate = e.target.checked; state.manual = {}; render(); });
+    document.getElementById("margin").addEventListener("input", (e) => { state.margin = Number(e.target.value) / 100; render(); });
+    document.getElementById("discount").addEventListener("input", (e) => { state.discount = Number(e.target.value) / 100; render(); });
+
+    render();
+  </script>
+</body>
+</html>

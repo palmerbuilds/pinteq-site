@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pinteq — Spec search</title>
+  <meta name="theme-color" content="#0a0b0d" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0b0d'/%3E%3Cpath d='M20 46V18h14a10 10 0 0 1 0 20h-6v8z' fill='%23c96f3f'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0a0b0d; --panel: #0e1014; --paper: #f2ede3;
+      --copper: #c96f3f; --copper-2: #e08a55; --sage: #7fa588; --red: #d97757;
+      --muted: #9b968c; --line: rgba(242, 237, 227, 0.13);
+      --sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(1000px 560px at 78% -10%, rgba(201,111,63,0.13), transparent 62%); }
+    main, header { position: relative; z-index: 1; }
+    a { color: inherit; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 26px; border-bottom: 1px solid var(--line); background: rgba(10,11,13,0.8); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 10; }
+    .brand { font-family: var(--mono); letter-spacing: 0.26em; font-size: 0.8rem; text-decoration: none; }
+    .brand span { color: var(--copper); }
+    .tag { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--copper-2); border: 1px solid rgba(201,111,63,0.35); border-radius: 999px; padding: 4px 10px; }
+    .bar a.back { font-size: 0.82rem; color: var(--muted); text-decoration: none; }
+    .bar a.back:hover { color: var(--paper); }
+    .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 26px 80px; }
+    .intro { padding: 48px 0 22px; }
+    .eyebrow { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--copper-2); margin: 0 0 16px; }
+    h1 { font-size: clamp(1.9rem, 3.6vw, 2.9rem); line-height: 1.04; letter-spacing: -0.03em; font-weight: 600; margin: 0 0 12px; max-width: 26ch; }
+    .lede { color: #b7b1a6; font-size: 0.98rem; line-height: 1.6; max-width: 70ch; margin: 0; }
+    .searchbar { display: flex; gap: 8px; margin: 22px 0 12px; flex-wrap: wrap; }
+    .searchbar input { flex: 1; min-width: 280px; background: #13161b; border: 1px solid var(--line); border-radius: 10px; color: var(--paper); padding: 14px 16px; font: inherit; font-size: 0.95rem; }
+    .searchbar input:focus { outline: 2px solid rgba(201,111,63,0.45); outline-offset: 1px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 20px; border-radius: 10px; border: 1px solid transparent; font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-primary { background: var(--copper); color: #160d07; }
+    .btn-primary:hover { background: var(--copper-2); }
+    .btn-ghost { background: transparent; border-color: var(--line); color: var(--paper); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 14px; }
+    .chip { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.04em; color: var(--paper); background: rgba(242,237,227,0.05); border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; }
+    .chip b { color: var(--copper-2); font-weight: 500; }
+    .callout { border-left: 2px solid var(--copper); background: rgba(201,111,63,0.06); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 0.84rem; line-height: 1.55; color: #c9c3b7; margin-bottom: 16px; }
+    .callout b { color: var(--paper); }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .scope { color: var(--muted); font-family: var(--mono); font-size: 0.68rem; }
+    .toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #b7b1a6; cursor: pointer; }
+    .toggle input { accent-color: var(--copper); width: 15px; height: 15px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th { text-align: left; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding: 0 10px 10px 0; border-bottom: 1px solid var(--line); }
+    td { padding: 13px 10px 13px 0; border-bottom: 1px solid rgba(242,237,227,0.07); vertical-align: top; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: rgba(242,237,227,0.02); }
+    .part { font-weight: 500; }
+    .part .sub { display: block; color: var(--muted); font-size: 0.72rem; margin-top: 2px; font-weight: 400; }
+    .usuals { display: inline-block; margin-left: 6px; font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--copper-2); border: 1px solid rgba(201,111,63,0.4); border-radius: 999px; padding: 2px 6px; vertical-align: 2px; }
+    .num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .spec { color: #c9c3b7; font-size: 0.78rem; line-height: 1.45; }
+    .fitbar { display: flex; align-items: center; gap: 8px; }
+    .fitbar .track { width: 54px; height: 5px; border-radius: 999px; background: rgba(242,237,227,0.12); overflow: hidden; }
+    .fitbar .track span { display: block; height: 100%; background: var(--sage); }
+    .fitbar.low .track span { background: var(--red); }
+    .fitbar .n { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+    .why { color: var(--muted); font-size: 0.72rem; line-height: 1.4; max-width: 190px; }
+    .linkbtn { background: none; border: 0; color: var(--copper-2); font: inherit; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+    .detail { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+    .detail h3 { margin: 0 0 4px; font-size: 0.95rem; }
+    .detail .meta { color: var(--muted); font-family: var(--mono); font-size: 0.68rem; margin-bottom: 12px; }
+    .detail .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 720px) { .detail .cols { grid-template-columns: 1fr; } }
+    .kv { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid rgba(242,237,227,0.06); font-size: 0.8rem; }
+    .kv span:first-child { color: var(--muted); }
+    .kv span:last-child { font-family: var(--mono); }
+    .hint { color: var(--muted); font-size: 0.76rem; line-height: 1.55; margin: 12px 0 0; }
+    .empty { color: var(--muted); font-size: 0.86rem; padding: 26px 0; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="index.html">PINTEQ<span>.</span></a>
+    <span class="tag">Spec search · synthetic catalog</span>
+    <a class="back" href="index.html">← Back to site</a>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <p class="eyebrow">The catalog you already have</p>
+      <h1>Say it how you'd say it on the floor.</h1>
+      <p class="lede">
+        One sentence becomes a spec: category, power, voltage, phase. The search runs against
+        your distributors' catalogs and price files — not the whole internet — and explains every
+        near miss.
+      </p>
+      <div class="searchbar">
+        <input id="q" value="I need a 3.5 hp VFD that runs on 240V 3-phase and works with our current suppliers" aria-label="Describe the part" />
+        <button class="btn btn-primary" id="go">Search</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="callout"></div>
+      <div class="toolbar">
+        <span class="scope" id="scope"></span>
+        <label class="toggle"><input type="checkbox" id="mine" checked /> Only my suppliers</label>
+      </div>
+    </section>
+
+    <table>
+      <thead>
+        <tr><th>Part</th><th>Spec</th><th>Supplier</th><th class="num">Price</th><th class="num">Lead</th><th>Fit</th><th>Why</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="detail"></div>
+    <p class="hint">Prices and leads are synthetic. The catalog is the point: your vendors, your contract prices, your bands — not a global index.</p>
+  </main>
+
+  <script>
+    const MINE = new Set(["Northline Supply", "Keystone Distribution", "Lakeshore Components"]);
+    const PARTS = [
+      { brand: "Meridian", model: "MVF-3P-3", cat: "vfd", hp: 3, kw: 2.2, fla: 10.5, vin: [200, 240], phase: 3, comms: "Modbus RTU", enclosure: "NEMA 1", approvals: ["UL", "cUL"], ul: true, duty: "constant torque", supplier: "Northline Supply", price: 410, lead: 5, usual: true },
+      { brand: "Meridian", model: "MVF-3P-5", cat: "vfd", hp: 5, kw: 3.7, fla: 16.5, vin: [200, 240], phase: 3, comms: "Modbus RTU", enclosure: "NEMA 1", approvals: ["UL", "cUL"], ul: true, duty: "constant torque", supplier: "Northline Supply", price: 495, lead: 5 },
+      { brand: "Axiom", model: "AX-DRIVE-22", cat: "vfd", hp: 3, kw: 2.2, fla: 11.0, vin: [200, 240], phase: 3, comms: "Ethernet + Modbus", enclosure: "NEMA 1", approvals: ["UL"], ul: true, duty: "constant torque", supplier: "Keystone Distribution", price: 388, lead: 9 },
+      { brand: "Axiom", model: "AX-DRIVE-37", cat: "vfd", hp: 5, kw: 3.7, fla: 17.0, vin: [200, 240], phase: 3, comms: "Ethernet", enclosure: "NEMA 1", approvals: ["UL"], ul: true, duty: "constant torque", supplier: "Keystone Distribution", price: 468, lead: 9 },
+      { brand: "Volt", model: "VFD-5-240", cat: "vfd", hp: 5, kw: 3.7, fla: 16.0, vin: [200, 240], phase: 3, comms: "Modbus RTU", enclosure: "NEMA 1", approvals: ["UL"], ul: true, duty: "variable torque", supplier: "Lakeshore Components", price: 455, lead: 2 },
+      { brand: "Volt", model: "VFD-5-480", cat: "vfd", hp: 5, kw: 3.7, fla: 8.0, vin: [380, 480], phase: 3, comms: "Modbus RTU", enclosure: "NEMA 1", approvals: ["UL"], ul: true, duty: "variable torque", supplier: "Lakeshore Components", price: 470, lead: 2 },
+      { brand: "Axiom", model: "AX-DRIVE-22-12", cat: "vfd", hp: 3, kw: 2.2, fla: 11.0, vin: [200, 240], phase: 3, comms: "Ethernet", enclosure: "NEMA 12", approvals: ["UL"], ul: true, duty: "constant torque", supplier: "Keystone Distribution", price: 445, lead: 9 },
+      { brand: "Pacific", model: "PC-VFD-22", cat: "vfd", hp: 3, kw: 2.2, fla: 10.0, vin: [220, 240], phase: 3, comms: "Modbus RTU", enclosure: "NEMA 1", approvals: ["CE"], ul: false, duty: "constant torque", supplier: "Pacific Components", price: 300, lead: 51 },
+      { brand: "Connectix", model: "CTX-TB24", cat: "terminal", blocks: 24, volts: 600, amps: 20, wire: "22–10 AWG", ul: true, approvals: ["UL"], supplier: "Northline Supply", price: 38, lead: 3, usual: true },
+      { brand: "Connectix", model: "CTX-TB24-G", cat: "terminal", blocks: 24, volts: 600, amps: 20, wire: "22–10 AWG", ground: true, ul: true, approvals: ["UL"], supplier: "Northline Supply", price: 44, lead: 3 },
+      { brand: "Axiom", model: "AX-TB24", cat: "terminal", blocks: 24, volts: 600, amps: 15, wire: "22–12 AWG", ul: true, approvals: ["UL"], supplier: "Keystone Distribution", price: 33, lead: 8 },
+      { brand: "Pacific", model: "PC-TB24", cat: "terminal", blocks: 24, volts: 300, amps: 15, wire: "22–12 AWG", ul: false, approvals: ["CE"], supplier: "Pacific Components", price: 22, lead: 41 },
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
+
+    function parse(q) {
+      const t = q.toLowerCase();
+      const cat = /terminal|\btb\b/.test(t) ? "terminal" : /vfd|drive|variable frequency/.test(t) ? "vfd" : null;
+      const hp = Number((t.match(/(\d+(?:\.\d+)?)\s*(?:hp|horsepower)/) || [])[1] || NaN);
+      const kw = Number((t.match(/(\d+(?:\.\d+)?)\s*kw/) || [])[1] || NaN);
+      const volts = Number((t.match(/(\d{3})\s*(?:v|vac|volt)/) || [])[1] || NaN);
+      const amps = Number((t.match(/(\d+(?:\.\d+)?)\s*(?:a|amps?|fla)\b/) || [])[1] || (t.match(/fla\s*(\d+(?:\.\d+)?)/) || [])[1] || NaN);
+      const blocks = Number((t.match(/(\d+)\s*(?:terminal|blocks?)/) || [])[1] || NaN);
+      const nema = Number((t.match(/nema\s*(\d+)/) || [])[1] || NaN);
+      const phase = /3[\s-]*phase|three[\s-]*phase/.test(t) ? 3 : /1[\s-]*phase|single[\s-]*phase/.test(t) ? 1 : null;
+      return {
+        cat,
+        hp: Number.isFinite(hp) ? hp : Number.isFinite(kw) ? kw / 0.746 : null,
+        kw: Number.isFinite(kw) ? kw : Number.isFinite(hp) ? hp * 0.746 : null,
+        volts: Number.isFinite(volts) ? volts : null,
+        amps: Number.isFinite(amps) ? amps : null,
+        blocks: Number.isFinite(blocks) ? blocks : null,
+        nema: Number.isFinite(nema) ? nema : null,
+        phase,
+        ul: /\bul\b|\bcul\b/.test(t),
+        mine: /our (current )?suppliers|my suppliers|current suppliers|our suppliers/.test(t),
+      };
+    }
+
+    function score(part, q) {
+      if (part.cat !== q.cat) return null;
+      let s = 100;
+      const why = [];
+      if (part.cat === "vfd") {
+        if (q.phase && part.phase !== q.phase) return null;
+        if (q.volts && !(q.volts >= part.vin[0] && q.volts <= part.vin[1])) { s -= 70; why.push(`${part.vin[0]}–${part.vin[1]}V only`); }
+        if (q.amps) {
+          if (part.fla < q.amps) { s -= 55; why.push(`${part.fla} A rated < ${q.amps} A`); }
+        } else if (q.hp) {
+          if (part.hp < q.hp) { s -= 12; why.push(`${part.hp} HP frame — check FLA`); }
+          else if (part.hp > q.hp) { s -= 18; why.push(`next size up (${part.hp} HP)`); }
+        }
+        if (q.nema && part.enclosure !== `NEMA ${q.nema}`) { s -= 25; why.push(`${part.enclosure} only`); }
+        if (q.ul && !part.ul) { s -= 40; why.push("not UL"); }
+        if (!q.ul && !part.ul) { s -= 35; why.push("CE only"); }
+        if (part.lead > 30) { s -= 15; why.push(`${part.lead}-day lead`); }
+      } else {
+        if (q.volts && part.volts < q.volts) { s -= 40; why.push(`${part.volts}V rated`); }
+        if (q.amps && part.amps < q.amps) { s -= 30; why.push(`${part.amps}A rated`); }
+        if (q.blocks && part.blocks < q.blocks) { s -= 20; why.push("fewer blocks"); }
+        if (q.ul && !part.ul) { s -= 35; why.push("not UL"); }
+      }
+      if (part.usual) s += 2;
+      return { s, why };
+    }
+
+    function render() {
+      const q = parse($("q").value);
+      const cards = [
+        q.cat ? `<span class="chip"><b>${q.cat === "vfd" ? "VFD" : "Terminal blocks"}</b></span>` : "",
+        q.hp ? `<span class="chip"><b>${q.hp} HP</b>${q.kw ? ` · ${q.kw.toFixed(1)} kW` : ""}</span>` : "",
+        q.amps ? `<span class="chip"><b>${q.amps} A FLA</b></span>` : "",
+        q.volts ? `<span class="chip"><b>${q.volts} V</b></span>` : "",
+        q.phase ? `<span class="chip"><b>${q.phase}-phase</b></span>` : "",
+        q.nema ? `<span class="chip"><b>NEMA ${q.nema}</b></span>` : "",
+        q.ul ? `<span class="chip"><b>UL</b></span>` : "",
+        q.blocks ? `<span class="chip"><b>${q.blocks} blocks</b></span>` : "",
+        `<span class="chip"><b>${$("mine").checked ? "My suppliers" : "All suppliers"}</b></span>`,
+      ].filter(Boolean);
+      $("chips").innerHTML = cards.join("");
+
+      let callout = "";
+      if (q.cat === "vfd" && q.hp && !q.amps && ![2.2, 3, 3.7, 5].includes(q.hp)) {
+        callout = `<div class="callout"><b>${q.hp} HP is not a catalog frame.</b> The sizes around it are 3 HP (2.2 kW) and 5 HP (3.7 kW). HP is a proxy — <button class="linkbtn" id="add-fla">add the motor's 12.5 A FLA</button> and the sizing gets real.</div>`;
+      } else if (q.cat === "vfd" && q.amps) {
+        callout = `<div class="callout"><b>Sized by FLA.</b> A ${q.amps} A motor rules out the 10.5–11 A frames. The 5 HP frames (16–17 A) are the fit; the HP number was the distraction.</div>`;
+      }
+      $("callout").innerHTML = callout;
+
+      const mineOnly = $("mine").checked;
+      const rows = PARTS
+        .map((p) => ({ p, fit: score(p, q) }))
+        .filter((x) => x.fit && (!mineOnly || MINE.has(x.p.supplier)))
+        .sort((a, b) => b.fit.s - a.fit.s || a.p.price - b.p.price);
+
+      $("scope").textContent = `${mineOnly ? "your 3 suppliers" : "4 suppliers"} · ${PARTS.length} parts · ${rows.length} shown`;
+
+      $("rows").innerHTML = rows.length ? rows.map(({ p, fit }) => {
+        const spec = p.cat === "vfd"
+          ? `${p.hp} HP / ${p.fla} A · ${p.vin[0]}–${p.vin[1]}V · ${p.phase}ph · ${p.enclosure} · ${p.comms}`
+          : `${p.blocks} blocks · ${p.volts}V · ${p.amps}A · ${p.wire}`;
+        const fitw = Math.max(4, Math.min(100, fit.s));
+        const low = fit.s < 60;
+        return `<tr data-i="${PARTS.indexOf(p)}">
+          <td><span class="part">${p.brand} ${p.model}${p.usual ? '<span class="usuals">your usual</span>' : ""}</span></td>
+          <td class="spec">${spec}</td>
+          <td>${p.supplier}</td>
+          <td class="num">${money(p.price)}</td>
+          <td class="num">${p.lead}d</td>
+          <td><div class="fitbar ${low ? "low" : ""}"><div class="track"><span style="width:${fitw}%"></span></div><span class="n">${Math.max(0, Math.min(100, fit.s))}</span></div></td>
+          <td class="why">${fit.why.length ? fit.why.join(" · ") : "matches the spec"}</td>
+        </tr>`;
+      }).join("") : '<tr><td colspan="7" class="empty">No parts in the catalog for that spec.</td></tr>';
+
+      document.querySelectorAll("#rows tr[data-i]").forEach((tr) => tr.addEventListener("click", () => show(PARTS[Number(tr.dataset.i)], q)));
+      const add = $("add-fla");
+      if (add) add.addEventListener("click", () => {
+        $("q").value = `${$("q").value.replace(/\s+$/, "")} and 12.5 A FLA`;
+        render();
+      });
+      $("detail").innerHTML = "";
+    }
+
+    function show(p, q) {
+      const fit = score(p, q);
+      const spec = p.cat === "vfd"
+        ? [["Power", `${p.hp} HP / ${p.kw} kW`], ["Rated FLA", `${p.fla} A`], ["Input", `${p.vin[0]}–${p.vin[1]} V, ${p.phase}-phase`], ["Enclosure", p.enclosure], ["Comms", p.comms], ["Duty", p.duty], ["Approvals", p.approvals.join(" / ")]]
+        : [["Blocks", p.blocks], ["Voltage", `${p.volts} V`], ["Current", `${p.amps} A`], ["Wire", p.wire], ["Type", p.ground ? "ground" : "standard"], ["Approvals", p.approvals.join(" / ")], ["Mount", "DIN rail"]];
+      $("detail").innerHTML = `<div class="detail">
+        <h3>${p.brand} ${p.model}</h3>
+        <div class="meta">${p.supplier} · ${money(p.price)} · ${p.lead}-day lead · fit ${Math.max(0, Math.min(100, fit.s))}</div>
+        <div class="cols">
+          <div>${spec.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join("")}</div>
+          <div>
+            <div class="kv"><span>Why it fits</span><span>${fit.why.length ? "partially" : "fully"}</span></div>
+            <div class="kv"><span>Differences</span><span>${fit.why.length ? fit.why.join(", ") : "none found"}</span></div>
+            <div class="kv"><span>Your usual</span><span>${p.usual ? "yes" : "no"}</span></div>
+            <div class="kv"><span>With your suppliers</span><span>${MINE.has(p.supplier) ? "yes" : "no"}</span></div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    $("go").addEventListener("click", render);
+    $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") render(); });
+    $("mine").addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>

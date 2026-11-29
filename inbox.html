@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pinteq — Rep inbox</title>
+  <meta name="theme-color" content="#0a0b0d" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0b0d'/%3E%3Cpath d='M20 46V18h14a10 10 0 0 1 0 20h-6v8z' fill='%23c96f3f'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0a0b0d; --panel: #0e1014; --paper: #f2ede3;
+      --copper: #c96f3f; --copper-2: #e08a55; --sage: #7fa588; --red: #d97757;
+      --muted: #9b968c; --line: rgba(242, 237, 227, 0.13);
+      --sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(1000px 560px at 80% -10%, rgba(201,111,63,0.13), transparent 62%); }
+    main, header { position: relative; z-index: 1; }
+    a { color: inherit; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 26px; border-bottom: 1px solid var(--line); background: rgba(10,11,13,0.8); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 10; }
+    .brand { font-family: var(--mono); letter-spacing: 0.26em; font-size: 0.8rem; text-decoration: none; }
+    .brand span { color: var(--copper); }
+    .tag { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--copper-2); border: 1px solid rgba(201,111,63,0.35); border-radius: 999px; padding: 4px 10px; }
+    .bar a.back { font-size: 0.82rem; color: var(--muted); text-decoration: none; }
+    .bar a.back:hover { color: var(--paper); }
+    .wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 26px 80px; }
+    .intro { padding: 44px 0 22px; display: flex; justify-content: space-between; gap: 24px; align-items: end; flex-wrap: wrap; }
+    .eyebrow { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--copper-2); margin: 0 0 14px; }
+    h1 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.05; letter-spacing: -0.03em; font-weight: 600; margin: 0 0 10px; max-width: 24ch; }
+    .lede { color: #b7b1a6; font-size: 0.95rem; line-height: 1.6; max-width: 62ch; margin: 0; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 760px) { .stats { grid-template-columns: 1fr 1fr; } }
+    .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+    .stat .k { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .stat .v { font-family: var(--mono); font-size: 1.45rem; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 14px; align-items: start; }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tab { border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 0.76rem; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+    .tab.on { color: var(--paper); border-color: rgba(201,111,63,0.5); background: rgba(201,111,63,0.08); }
+    .rfq-row { display: block; width: 100%; text-align: left; background: transparent; border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; margin-bottom: 8px; color: inherit; font: inherit; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
+    .rfq-row:hover { border-color: rgba(242,237,227,0.3); }
+    .rfq-row.sel { border-color: rgba(201,111,63,0.6); background: rgba(201,111,63,0.06); }
+    .row-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+    .shop { font-weight: 600; font-size: 0.92rem; }
+    .row-sub { color: var(--muted); font-size: 0.76rem; margin-top: 5px; font-family: var(--mono); }
+    .row-sub b { color: #c9c3b7; font-weight: 500; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.05em; text-transform: uppercase; }
+    .pill.open { background: rgba(201,111,63,0.16); color: var(--copper-2); }
+    .pill.responded { background: rgba(127,165,136,0.16); color: var(--sage); }
+    .pill.won { background: rgba(127,165,136,0.26); color: #a8c9b1; }
+    .pill.expired { background: rgba(155,150,140,0.15); color: var(--muted); }
+    .detail-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+    .detail-head h2 { margin: 0; font-size: 1rem; }
+    .detail-meta { color: var(--muted); font-family: var(--mono); font-size: 0.68rem; margin-top: 6px; }
+    .line { border-top: 1px solid var(--line); padding: 14px 0; }
+    .line-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+    .line-head b { font-size: 0.86rem; }
+    .line-head span { color: var(--muted); font-family: var(--mono); font-size: 0.66rem; }
+    .line-sub { color: var(--muted); font-size: 0.74rem; margin-top: 3px; }
+    .inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .inputs label { font-size: 0.64rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+    .inputs input { width: 100%; background: #16181d; border: 1px solid var(--line); border-radius: 6px; color: var(--paper); padding: 8px 9px; font-family: var(--mono); font-size: 0.82rem; margin-top: 5px; }
+    .inputs input:focus { outline: 2px solid rgba(201,111,63,0.45); outline-offset: 1px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 999px; border: 1px solid transparent; font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-primary { background: var(--copper); color: #160d07; }
+    .btn-primary:hover { background: var(--copper-2); }
+    .btn-ghost { background: transparent; border-color: var(--line); color: var(--paper); }
+    .btn-sm { padding: 7px 13px; font-size: 0.76rem; }
+    .btn[disabled] { opacity: 0.45; cursor: default; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .banner { margin-top: 12px; border: 1px solid rgba(127,165,136,0.35); background: rgba(127,165,136,0.08); border-radius: 9px; padding: 12px 14px; font-size: 0.84rem; line-height: 1.5; }
+    .banner b { color: var(--sage); }
+    .empty { color: var(--muted); font-size: 0.86rem; padding: 30px 0; text-align: center; }
+    .hint { color: var(--muted); font-size: 0.76rem; line-height: 1.55; margin: 12px 0 0; }
+    .resp { display: grid; grid-template-columns: 1fr 70px 60px 60px; gap: 8px; padding: 8px 0; border-top: 1px solid rgba(242,237,227,0.07); font-size: 0.78rem; }
+    .resp .n { color: var(--muted); font-family: var(--mono); font-size: 0.72rem; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="index.html">PINTEQ<span>.</span></a>
+    <span class="tag">Rep inbox · Lakeshore Components</span>
+    <a class="back" href="rfq.html">← Buyer RFQ demo</a>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">The rep's side</p>
+        <h1>Every RFQ from your shops, in one place.</h1>
+        <p class="lede">
+          Same three fields. A rep sees who is asking, what they need, and the price that wins —
+          then clears the queue without a portal tour or a single phone tag.
+        </p>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="reset">Reset demo</button>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><div class="k">Open RFQs</div><div class="v" id="s-open">—</div></div>
+      <div class="stat"><div class="k">Value in play</div><div class="v" id="s-value">—</div></div>
+      <div class="stat"><div class="k">Lines to price</div><div class="v" id="s-lines">—</div></div>
+      <div class="stat"><div class="k">Responded</div><div class="v" id="s-replied">—</div></div>
+    </section>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="tabs" role="tablist" aria-label="Filter RFQs">
+          <button class="tab on" data-filter="all">All</button>
+          <button class="tab" data-filter="open">Open</button>
+          <button class="tab" data-filter="closed">Closed</button>
+        </div>
+        <div id="list"></div>
+      </section>
+
+      <section class="panel" id="detail">
+        <div class="empty">Select an RFQ.</div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const SEED = [
+      {
+        id: "RFQ-2418-01", shop: "Northline Panels", quote: "Q-2418", needBy: 10, received: "12 min ago", status: "open",
+        lines: [
+          { mpn: "STW-4836", brand: "Stalwart", desc: "Enclosure 48x36 NEMA12", qty: 1, current: 395, p25: 353, p75: 383 },
+          { mpn: "CTX-TB24", brand: "Connectix", desc: "Terminal blocks 24 DIN", qty: 1, current: 52, p25: 41, p75: 49 },
+        ],
+      },
+      {
+        id: "RFQ-2409-02", shop: "Redline Integration", quote: "Q-2409", needBy: 14, received: "2 hr ago", status: "open",
+        lines: [
+          { mpn: "MRD-HMI7-EN", brand: "Meridian", desc: "7in HMI ethernet", qty: 2, current: 640, p25: 595, p75: 639 },
+          { mpn: "AXM-PLC16-E", brand: "Axiom", desc: "PLC 16 IO ethernet", qty: 1, current: 435, p25: 393, p75: 429 },
+        ],
+      },
+      {
+        id: "RFQ-2398-03", shop: "Cedar Valley Controls", quote: "Q-2398", needBy: 7, received: "yesterday", status: "open",
+        lines: [
+          { mpn: "VLT-VFD5-3P", brand: "Volt", desc: "VFD 5HP three-phase", qty: 3, current: 525, p25: 523, p75: 564 },
+          { mpn: "AER-FAN6", brand: "Aeris", desc: "Cooling fan filtered 6in", qty: 3, current: 75, p25: 74, p75: 84 },
+          { mpn: "NET-SW8", brand: "NetCore", desc: "Managed switch 8-port", qty: 1, current: 272, p25: 256, p75: 283 },
+        ],
+      },
+      {
+        id: "RFQ-2381-04", shop: "Kessler Automation", quote: "Q-2381", needBy: 21, received: "yesterday", status: "responded",
+        lines: [
+          { mpn: "MRD-HMI7-EN", brand: "Meridian", desc: "7in HMI ethernet", qty: 1, current: 640, p25: 595, p75: 639 },
+          { mpn: "SNT-DSC100", brand: "Sentinel", desc: "100A disconnect non-fused", qty: 2, current: 150, p25: 129, p75: 149 },
+        ],
+        response: { at: 1, lines: [
+          { mpn: "MRD-HMI7-EN", price: 630, lead: 3, stock: 10 },
+          { mpn: "SNT-DSC100", price: 145, lead: 6, stock: 8 },
+        ] },
+      },
+      {
+        id: "RFQ-2370-05", shop: "Northline Panels", quote: "Q-2370", needBy: 30, received: "3 days ago", status: "won",
+        lines: [
+          { mpn: "AMP-24V5", brand: "Amperon", desc: "24V 5A power supply", qty: 4, current: 135, p25: 119, p75: 133 },
+          { mpn: "MRK-LBL", brand: "Markwell", desc: "Engraved nameplate", qty: 10, current: 38, p25: 35, p75: 42 },
+        ],
+        response: { at: 2, lines: [
+          { mpn: "AMP-24V5", price: 126, lead: 2, stock: 30 },
+          { mpn: "MRK-LBL", price: 35, lead: 3, stock: 200 },
+        ] },
+      },
+    ];
+
+    const STORE = "pinteq-rep-inbox";
+    const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
+    const $ = (id) => document.getElementById(id);
+    let state = { rfqs: load(), filter: "all", selected: null };
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORE);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return structuredClone(SEED);
+    }
+    function save() {
+      try { localStorage.setItem(STORE, JSON.stringify(state.rfqs)); } catch (_) {}
+    }
+    function value(rfq) {
+      return rfq.lines.reduce((s, l) => s + l.qty * l.current, 0);
+    }
+    function responseValue(rfq) {
+      return rfq.response.lines.reduce((s, r) => s + (rfq.lines.find((l) => l.mpn === r.mpn)?.qty || 0) * r.price, 0);
+    }
+
+    function ensureSelection() {
+      if (!state.selected) {
+        const first = state.rfqs.find((r) => r.status === "open") || state.rfqs[0];
+        state.selected = first ? first.id : null;
+      }
+    }
+
+    function renderStats() {
+      const open = state.rfqs.filter((r) => r.status === "open");
+      const lines = open.reduce((s, r) => s + r.lines.length, 0);
+      const valueSum = open.reduce((s, r) => s + value(r), 0);
+      const replied = state.rfqs.filter((r) => r.status === "responded" || r.status === "won").length;
+      $("s-open").textContent = open.length;
+      $("s-value").textContent = money(valueSum);
+      $("s-lines").textContent = lines;
+      $("s-replied").textContent = `${replied} / ${state.rfqs.length}`;
+    }
+
+    function renderList() {
+      const filter = state.filter;
+      const rows = state.rfqs.filter((r) => filter === "all" || (filter === "open" ? r.status === "open" : r.status !== "open"));
+      $("list").innerHTML = rows.length
+        ? rows.map((r) => `
+          <button class="rfq-row ${r.id === state.selected ? "sel" : ""}" data-id="${r.id}">
+            <div class="row-top">
+              <span class="shop">${r.shop}</span>
+              <span class="pill ${r.status}">${r.status}</span>
+            </div>
+            <div class="row-sub">${r.quote} · ${r.lines.length} line${r.lines.length > 1 ? "s" : ""} · <b>${money(value(r))}</b> · need by ${r.needBy}d</div>
+            <div class="row-sub">received ${r.received}</div>
+          </button>`).join("")
+        : '<div class="empty">Nothing here.</div>';
+      document.querySelectorAll(".rfq-row").forEach((el) => el.addEventListener("click", () => {
+        state.selected = el.dataset.id;
+        renderList();
+        renderDetail();
+      }));
+    }
+
+    function renderDetail() {
+      const rfq = state.rfqs.find((r) => r.id === state.selected);
+      const box = $("detail");
+      if (!rfq) {
+        box.innerHTML = '<div class="empty">Select an RFQ.</div>';
+        return;
+      }
+      if (rfq.status !== "open") {
+        const resp = rfq.response;
+        box.innerHTML = `
+          <div class="detail-head">
+            <div><h2>${rfq.shop}</h2><div class="detail-meta">${rfq.quote} · ${rfq.id} · received ${rfq.received}</div></div>
+            <span class="pill ${rfq.status}">${rfq.status}</span>
+          </div>
+          <div class="banner"><b>${rfq.status === "won" ? "Won." : "Prices sent."}</b><br>${rfq.status === "won" ? "The shop placed the order." : "The shop has your response."} Response value ${money(responseValue(rfq))}.</div>
+          ${resp.lines.map((r) => {
+            const line = rfq.lines.find((l) => l.mpn === r.mpn);
+            return `<div class="resp"><span>${line.brand} ${r.mpn}<span class="n"> · qty ${line.qty}</span></span><span class="n">${money(r.price)}</span><span class="n">${r.lead}d</span><span class="n">${r.stock} stk</span></div>`;
+          }).join("")}
+          <p class="hint">${rfq.status === "won" ? "This is the order that came out of the response." : "No action needed. The shop sees the price in its quote."}</p>
+          <div class="actions"><a class="btn btn-ghost btn-sm" href="rfq.html">See the buyer side →</a></div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="detail-head">
+          <div><h2>${rfq.shop}</h2><div class="detail-meta">${rfq.quote} · ${rfq.id} · need by ${rfq.needBy} days</div></div>
+          <span class="pill open">open</span>
+        </div>
+        ${rfq.lines.map((l) => `
+          <div class="line">
+            <div class="line-head"><b>${l.brand} ${l.mpn}</b><span>qty ${l.qty} · current ${money(l.current)}</span></div>
+            <div class="line-sub">${l.desc} · band ${money(l.p25)}–${money(l.p75)}</div>
+            <div class="inputs">
+              <label>Price<input data-mpn="${l.mpn}" data-field="price" type="number" min="1" step="1" placeholder="${Math.round(l.p25)}" /></label>
+              <label>Lead<input data-mpn="${l.mpn}" data-field="lead" type="number" min="1" step="1" placeholder="${Math.max(1, rfq.needBy - 2)}" /></label>
+              <label>Stock<input data-mpn="${l.mpn}" data-field="stock" type="number" min="0" step="1" placeholder="10" /></label>
+            </div>
+          </div>`).join("")}
+        <div class="actions">
+          <button class="btn btn-primary" id="send" disabled>Send price</button>
+          <button class="btn btn-ghost" id="clear">Clear</button>
+        </div>
+        <p class="hint">Prices go back to the quote. The shop's buyer sees them immediately; no email thread.</p>`;
+      updateSend();
+      box.querySelectorAll("input").forEach((el) => el.addEventListener("input", updateSend));
+      $("send").addEventListener("click", submit);
+      $("clear").addEventListener("click", () => { box.querySelectorAll("input").forEach((el) => { el.value = ""; }); updateSend(); });
+    }
+
+    function updateSend() {
+      const inputs = [...document.querySelectorAll("#detail input[data-field='price'], #detail input[data-field='lead']")];
+      const btn = $("send");
+      if (btn) btn.disabled = !(inputs.length && inputs.every((i) => Number(i.value) > 0));
+    }
+
+    function submit() {
+      const rfq = state.rfqs.find((r) => r.id === state.selected);
+      const lines = rfq.lines.map((l) => {
+        const get = (f) => Number(document.querySelector(`#detail [data-mpn="${l.mpn}"][data-field="${f}"]`).value);
+        return { mpn: l.mpn, price: get("price"), lead: get("lead"), stock: get("stock") };
+      });
+      rfq.status = "responded";
+      rfq.response = { lines, at: Date.now() };
+      if (rfq.id === "RFQ-2418-01") {
+        try { localStorage.setItem("pinteq-last-response", JSON.stringify(rfq.response)); } catch (_) {}
+      }
+      save();
+      renderStats();
+      renderList();
+      renderDetail();
+    }
+
+    document.querySelectorAll(".tab").forEach((el) => el.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t === el));
+      state.filter = el.dataset.filter;
+      renderList();
+    }));
+
+    $("reset").addEventListener("click", () => {
+      try { localStorage.removeItem(STORE); localStorage.removeItem("pinteq-last-response"); } catch (_) {}
+      state = { rfqs: structuredClone(SEED), filter: "all", selected: null };
+      ensureSelection();
+      renderStats();
+      renderList();
+      renderDetail();
+    });
+
+    ensureSelection();
+    renderStats();
+    renderList();
+    renderDetail();
+  </script>
+</body>
+</html>

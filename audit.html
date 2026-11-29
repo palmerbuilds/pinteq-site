@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quoting audit — Pinteq</title>
+  <meta name="description" content="A two-week, fixed-price audit of how your shop quotes: where the time goes, where margin leaks, and what to fix first. No software. No code." />
+  <meta name="theme-color" content="#0a0b0d" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0b0d'/%3E%3Cpath d='M20 46V18h14a10 10 0 0 1 0 20h-6v8z' fill='%23c96f3f'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0a0b0d; --panel: #0e1014; --paper: #f2ede3;
+      --copper: #c96f3f; --copper-2: #e08a55; --sage: #7fa588;
+      --muted: #9b968c; --line: rgba(242, 237, 227, 0.13);
+      --sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(1000px 560px at 78% -10%, rgba(201,111,63,0.14), transparent 62%); }
+    main, header, footer { position: relative; z-index: 1; }
+    a { color: inherit; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 26px; border-bottom: 1px solid var(--line); background: rgba(10,11,13,0.8); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 10; flex-wrap: wrap; }
+    .brand { font-family: var(--mono); letter-spacing: 0.26em; font-size: 0.8rem; text-decoration: none; }
+    .brand span { color: var(--copper); }
+    .nav { display: flex; gap: 22px; align-items: center; }
+    .nav a { font-size: 0.84rem; color: var(--muted); text-decoration: none; }
+    .nav a:hover, .nav a.on { color: var(--paper); }
+    .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 26px 80px; }
+    .hero { padding: 60px 0 30px; }
+    .eyebrow { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--copper-2); margin: 0 0 18px; }
+    h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.03; letter-spacing: -0.035em; font-weight: 600; margin: 0 0 20px; max-width: 22ch; }
+    .lede { color: #b7b1a6; font-size: 1.05rem; line-height: 1.62; max-width: 62ch; margin: 0 0 26px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; border-radius: 999px; border: 1px solid transparent; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-primary { background: var(--copper); color: #160d07; }
+    .btn-primary:hover { background: var(--copper-2); }
+    .btn-ghost { border-color: var(--line); color: var(--paper); }
+    .btn-ghost:hover { border-color: rgba(242,237,227,0.35); }
+    .micro { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 16px; }
+    section { padding: 34px 0; }
+    h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); letter-spacing: -0.025em; line-height: 1.1; font-weight: 600; margin: 0 0 16px; max-width: 26ch; }
+    h3 { font-size: 1rem; margin: 0 0 8px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+    .panel p { color: #b7b1a6; line-height: 1.6; margin: 0 0 14px; }
+    .list { margin: 0; padding: 0; list-style: none; }
+    .list li { border-top: 1px solid var(--line); padding: 12px 0; font-size: 0.92rem; line-height: 1.5; color: #b7b1a6; display: grid; grid-template-columns: 22px 1fr; gap: 8px; }
+    .list li:last-child { border-bottom: 1px solid var(--line); }
+    .list li::before { content: "→"; color: var(--copper); font-family: var(--mono); font-size: 0.8rem; }
+    .list b { color: var(--paper); }
+    .price { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; align-items: stretch; }
+    .price-card { background: linear-gradient(180deg, rgba(201,111,63,0.1), transparent 70%); border: 1px solid rgba(201,111,63,0.5); border-radius: 14px; padding: 30px; }
+    .price-card .tag { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--copper-2); margin-bottom: 12px; }
+    .price-card .amount { font-family: var(--mono); font-size: 2.6rem; line-height: 1; margin: 0 0 6px; }
+    .price-card .terms { color: var(--muted); font-size: 0.82rem; line-height: 1.55; margin: 0 0 20px; }
+    .guarantee { border: 1px solid rgba(127,165,136,0.4); background: rgba(127,165,136,0.07); border-radius: 10px; padding: 16px; font-size: 0.86rem; line-height: 1.55; color: #c9c3b7; }
+    .guarantee b { color: var(--sage); }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .step { border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+    .step .n { font-family: var(--mono); font-size: 0.66rem; color: var(--copper-2); margin-bottom: 10px; }
+    .step h3 { font-size: 0.92rem; margin-bottom: 6px; }
+    .step p { color: var(--muted); font-size: 0.8rem; line-height: 1.5; margin: 0; }
+    .toc { counter-reset: toc; margin: 0; padding: 0; list-style: none; }
+    .toc li { counter-increment: toc; border-top: 1px solid var(--line); padding: 10px 0; font-size: 0.88rem; color: #b7b1a6; }
+    .toc li::before { content: counter(toc, decimal-leading-zero); font-family: var(--mono); font-size: 0.68rem; color: var(--copper-2); margin-right: 12px; }
+    .faq details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+    .faq summary { cursor: pointer; list-style: none; font-size: 0.98rem; font-weight: 500; display: flex; justify-content: space-between; gap: 16px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; font-family: var(--mono); color: var(--copper); }
+    .faq details[open] summary::after { content: "–"; }
+    .faq p { color: var(--muted); line-height: 1.6; margin: 12px 0 0; max-width: 62ch; font-size: 0.92rem; }
+    .close { text-align: center; padding: 70px 0 40px; border-top: 1px solid var(--line); }
+    .close h2 { margin: 0 auto 18px; max-width: 20ch; }
+    .close .actions { justify-content: center; }
+    .note { border-left: 2px solid var(--copper); background: rgba(201,111,63,0.06); border-radius: 0 8px 8px 0; padding: 14px 18px; font-size: 0.9rem; line-height: 1.6; color: #c9c3b7; }
+    .note b { color: var(--paper); }
+    footer { border-top: 1px solid var(--line); padding: 26px 0 40px; }
+    .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .foot a { color: var(--muted); text-decoration: none; }
+    .foot a:hover { color: var(--paper); }
+    @media (max-width: 900px) { .grid, .price { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="index.html">PINTEQ<span>.</span></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html#system">The system</a>
+      <a href="demo.html">Demo</a>
+      <a href="audit.html" class="on">Audit</a>
+    </nav>
+    <a class="btn btn-primary" style="padding:9px 16px;font-size:0.8rem" href="mailto:matthew@pinteq.co?subject=Quoting%20audit">Book the audit</a>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Quoting audit · fixed scope</p>
+      <h1>Find out where your quotes lose the day.</h1>
+      <p class="lede">
+        A two-week, fixed-price audit of how your shop quotes: where the time goes, where margin
+        leaks, and what to fix first. No software. No code.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="mailto:matthew@pinteq.co?subject=Quoting%20audit&body=Shop%3A%0AQuotes%20per%20month%3A%0ACurrent%20tools%3A%0AWhat%20hurts%20most%3A">Book the audit — $750</a>
+        <a class="btn btn-ghost" href="#included">What's included</a>
+      </div>
+      <p class="micro">2 weeks · 2 calls · written report · 50% to start</p>
+    </section>
+
+    <section>
+      <div class="grid">
+        <div>
+          <h2>What it is</h2>
+          <p style="color:#b7b1a6;line-height:1.65">
+            Most shops know quotes take too long. Few can say which step eats the day. This audit
+            maps the actual path from RFQ to sent quote, times it on three real jobs, and finds the
+            money: discount creep, labor-rate drift, freight guesses, rework, and waiting.
+          </p>
+          <p style="color:#b7b1a6;line-height:1.65">
+            You get a written report and a readout — not a sales deck and not a software license.
+          </p>
+        </div>
+        <div class="panel" id="included">
+          <h3>What you get</h3>
+          <ul class="list">
+            <li><span><b>Current-state process map</b> — every step from RFQ to sent, including the handoffs.</span></li>
+            <li><span><b>Time-per-quote breakdown</b> — where the hours actually go, on three real jobs.</span></li>
+            <li><span><b>Margin findings</b> — discount, labor, and freight on those three quotes.</span></li>
+            <li><span><b>Three fixes</b> — ranked by impact and effort, not by what software you should buy.</span></li>
+            <li><span><b>90-day plan</b> — what to change, in what order.</span></li>
+            <li><span><b>60-minute readout</b> — with the person who owns the process.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="grid">
+        <div class="panel">
+          <h3>Who it's for</h3>
+          <p>Panel shops, integrators, and manufacturers that quote configured products — 5 to 100 people, 10+ quotes a month.</p>
+          <p style="margin:0">You suspect the process, not the people. You want a decision you can defend without buying anything.</p>
+        </div>
+        <div class="panel">
+          <h3>Who it's not for</h3>
+          <p>Shops quoting fewer than five jobs a month — there isn't enough pattern to audit.</p>
+          <p style="margin:0">Catalog resellers with no configuration. Anyone who wants software installed — that's the pilot, and it comes after the audit, not instead of it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="price">
+        <div class="price-card">
+          <div class="tag">Fixed price</div>
+          <div class="amount">$750</div>
+          <p class="terms">50% to start, 50% on delivery. Two weeks from kickoff. Includes two working sessions and the written report.</p>
+          <a class="btn btn-primary" href="mailto:matthew@pinteq.co?subject=Quoting%20audit&body=Shop%3A%0AQuotes%20per%20month%3A%0ACurrent%20tools%3A%0AWhat%20hurts%20most%3A">Book the audit</a>
+        </div>
+        <div class="guarantee">
+          <b>If the report doesn't find at least one fix worth more than the fee, the second half is refunded.</b>
+          <p style="margin:10px 0 0;color:#c9c3b7">That's the whole risk: you either get a fix worth more than $750, or you don't pay the second half.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="eyebrow">How it runs</p>
+      <div class="steps">
+        <div class="step"><div class="n">01</div><h3>Scope call</h3><p>20 minutes. What you quote, how many, and what hurts. No deck.</p></div>
+        <div class="step"><div class="n">02</div><h3>Send three quotes</h3><p>Three recent jobs — one won, one lost, one messy — plus the tools you use.</p></div>
+        <div class="step"><div class="n">03</div><h3>Two sessions</h3><p>60 minutes each with the people who actually quote. We map and time the process.</p></div>
+        <div class="step"><div class="n">04</div><h3>Report + readout</h3><p>Written findings, three fixes, 90-day plan. Then a 60-minute readout.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="grid">
+        <div>
+          <h2>What the report looks like</h2>
+          <ol class="toc">
+            <li>Executive summary — one page</li>
+            <li>Current-state process map</li>
+            <li>Where the time goes</li>
+            <li>Margin findings on three quotes</li>
+            <li>Three fixes, ranked</li>
+            <li>90-day plan</li>
+            <li>Appendix: the data and assumptions</li>
+          </ol>
+        </div>
+        <div>
+          <div class="note">
+            <b>The audit stands alone.</b> If the fix is software, the report says so and you can
+            scope the pilot separately. If the fix is a spreadsheet and a rule about discounts, that
+            is the recommendation — and it still counts.
+          </div>
+          <p style="color:var(--muted);font-size:0.85rem;line-height:1.6;margin-top:16px">
+            Your data stays with you. NDA on request. Nothing is published, and no client names
+            appear in anything I write.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" aria-label="Questions">
+      <details>
+        <summary>Do I have to change software?</summary>
+        <p>No. The audit is about the process. Most recommendations are cheaper than software: a catalog cleanup, a discount rule, a labor rate, a single intake form.</p>
+      </details>
+      <details>
+        <summary>Will you try to sell me a CPQ?</summary>
+        <p>Only if the findings say it's the fix. The audit is priced to stand alone, and the report tells you when software is not the answer.</p>
+      </details>
+      <details>
+        <summary>What if I don't have clean data?</summary>
+        <p>Most shops don't. Three quotes and one call are enough to reconstruct the process; the report will label the assumptions.</p>
+      </details>
+      <details>
+        <summary>Is it remote?</summary>
+        <p>Yes. Calls and screen share. If you're in Michigan, an on-site session is possible and priced separately.</p>
+      </details>
+      <details>
+        <summary>How fast can we start?</summary>
+        <p>Usually within a week. Two weeks from kickoff to readout, assuming the three quotes arrive in the first few days.</p>
+      </details>
+    </section>
+
+    <section class="close">
+      <h2>If your quotes take a day, find out where the day goes.</h2>
+      <div class="actions">
+        <a class="btn btn-primary" href="mailto:matthew@pinteq.co?subject=Quoting%20audit&body=Shop%3A%0AQuotes%20per%20month%3A%0ACurrent%20tools%3A%0AWhat%20hurts%20most%3A">Book the audit — $750</a>
+        <a class="btn btn-ghost" href="mailto:matthew@pinteq.co">Ask a question</a>
+      </div>
+      <p class="micro" style="margin-top:20px">Pinteq LLC · Michigan</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span>© 2026 Pinteq LLC</span>
+      <span>Quoting systems for industrial manufacturers</span>
+      <a href="mailto:matthew@pinteq.co">matthew@pinteq.co</a>
+    </div>
+  </footer>
+</body>
+</html>

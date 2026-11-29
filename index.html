@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pinteq — quoting systems for industrial manufacturers</title>
+  <meta name="description" content="A quote in five minutes. The system as deep as you want. A person in two. Start where you are." />
+  <meta name="theme-color" content="#0a0b0d" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0b0d'/%3E%3Cpath d='M20 46V18h14a10 10 0 0 1 0 20h-6v8z' fill='%23c96f3f'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0a0b0d; --panel: #0e1014; --paper: #f2ede3; --paper-2: #e7dfd0;
+      --copper: #c96f3f; --copper-2: #e08a55; --sage: #7fa588; --red: #d97757;
+      --muted: #9b968c; --line: rgba(242,237,227,0.13);
+      --sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(1000px 560px at 76% -10%, rgba(201,111,63,0.15), transparent 62%); }
+    main, header, footer { position: relative; z-index: 1; }
+    a { color: inherit; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 26px; border-bottom: 1px solid var(--line); background: rgba(10,11,13,0.8); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 10; flex-wrap: wrap; }
+    .brand { font-family: var(--mono); letter-spacing: 0.26em; font-size: 0.8rem; text-decoration: none; }
+    .brand span { color: var(--copper); }
+    .nav { display: flex; gap: 22px; align-items: center; }
+    .nav a { font-size: 0.84rem; color: var(--muted); text-decoration: none; }
+    .nav a:hover { color: var(--paper); }
+    .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 26px 70px; }
+    .eyebrow { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--copper-2); margin: 0 0 18px; }
+    .hero { padding: 54px 0 20px; }
+    h1 { font-size: clamp(2.4rem, 4.8vw, 3.9rem); line-height: 1.02; letter-spacing: -0.04em; font-weight: 600; margin: 0 0 18px; max-width: 20ch; }
+    .lede { color: #b7b1a6; font-size: 1.08rem; line-height: 1.6; max-width: 58ch; margin: 0; }
+    .doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 30px; }
+    .door { display: flex; flex-direction: column; justify-content: space-between; min-height: 190px; border: 1px solid var(--line); border-radius: 12px; padding: 22px; text-decoration: none; background: linear-gradient(180deg, rgba(242,237,227,0.025), transparent 70%); transition: border-color 0.15s ease, transform 0.15s ease; }
+    .door:hover { border-color: rgba(201,111,63,0.55); transform: translateY(-2px); }
+    .door .n { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.16em; color: var(--copper-2); margin-bottom: 14px; }
+    .door h2 { font-size: 1.25rem; margin: 0 0 8px; letter-spacing: -0.01em; }
+    .door p { color: var(--muted); font-size: 0.86rem; line-height: 1.5; margin: 0 0 18px; }
+    .door .time { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--paper); }
+    .door .time b { color: var(--copper-2); }
+    section { padding: 42px 0; }
+    section[id] { scroll-margin-top: 86px; }
+    h2 { font-size: clamp(1.6rem, 2.8vw, 2.2rem); letter-spacing: -0.025em; line-height: 1.1; font-weight: 600; margin: 0 0 10px; max-width: 26ch; }
+    .sub { color: var(--muted); line-height: 1.6; max-width: 62ch; margin: 0 0 18px; font-size: 0.95rem; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+    .tool { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+    .group { border-top: 1px solid var(--line); padding: 12px 0 3px; }
+    .group:first-of-type { border-top: 0; padding-top: 0; }
+    .group .label { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+    .seg button { border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 0.78rem; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+    .seg button.on { border-color: rgba(201,111,63,0.55); background: rgba(201,111,63,0.1); color: var(--paper); }
+    .seg button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-top: 10px; }
+    .field label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 5px; }
+    .field input { width: 100%; background: #13161b; border: 1px solid var(--line); border-radius: 7px; color: var(--paper); padding: 9px 10px; font: inherit; font-size: 0.82rem; }
+    .field input:focus { outline: 2px solid rgba(201,111,63,0.45); outline-offset: 1px; }
+    .quote { background: linear-gradient(180deg, var(--paper), var(--paper-2)); color: #17130f; border-radius: 10px; padding: 22px; box-shadow: 0 30px 70px rgba(0,0,0,0.55); }
+    .quote-top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: #6b6257; border-bottom: 1px solid rgba(23,19,15,0.16); padding-bottom: 9px; margin-bottom: 10px; }
+    .quote-title { font-weight: 600; font-size: 0.98rem; }
+    .quote-sub { color: #6b6257; font-size: 0.76rem; margin: 2px 0 12px; }
+    .qline { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 5px 0; font-size: 0.8rem; }
+    .qline .num { font-family: var(--mono); }
+    .qdivide { border-top: 1px dashed rgba(23,19,15,0.22); margin: 9px 0; }
+    .qtotal { display: flex; justify-content: space-between; padding: 4px 0; font-size: 0.82rem; }
+    .qtotal.strong { font-size: 1.02rem; font-weight: 600; }
+    .chip { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(127,165,136,0.18); color: #3f6b4f; font-family: var(--mono); font-size: 0.6rem; }
+    .band { margin-top: 10px; padding: 9px 11px; border-radius: 7px; background: rgba(23,19,15,0.06); font-size: 0.7rem; line-height: 1.5; color: #4a4238; }
+    .disclaimer { font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.06em; text-transform: uppercase; color: #6b6257; margin-top: 10px; line-height: 1.5; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 999px; border: 1px solid transparent; background: transparent; font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-primary { background: var(--copper); color: #160d07; }
+    .btn-primary:hover { background: var(--copper-2); }
+    .btn-ghost { border-color: var(--line); color: var(--paper); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .audit { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; align-items: start; }
+    .qcheck { display: flex; gap: 9px; align-items: flex-start; padding: 8px 0; font-size: 0.86rem; color: #b7b1a6; cursor: pointer; }
+    .qcheck input { accent-color: var(--copper); margin-top: 2px; }
+    .score { font-family: var(--mono); font-size: 1.6rem; margin: 0 0 6px; }
+    .score small { font-size: 0.7rem; color: var(--muted); font-family: var(--sans); }
+    .layers { display: grid; gap: 8px; margin-top: 12px; }
+    .layer { border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; }
+    .layer summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: 0.92rem; font-weight: 500; }
+    .layer summary::-webkit-details-marker { display: none; }
+    .layer summary .k { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--copper-2); }
+    .layer summary::after { content: "+"; font-family: var(--mono); color: var(--copper); }
+    .layer[open] summary::after { content: "–"; }
+    .layer p { color: var(--muted); font-size: 0.82rem; line-height: 1.55; margin: 10px 0 0; }
+    .layer a { color: var(--copper-2); font-size: 0.8rem; }
+    .chat { display: grid; gap: 10px; }
+    .bubble { background: rgba(242,237,227,0.05); border: 1px solid var(--line); border-radius: 12px 12px 12px 4px; padding: 14px 16px; font-size: 0.9rem; line-height: 1.55; color: #c9c3b7; max-width: 90%; }
+    .chips { display: flex; gap: 7px; flex-wrap: wrap; }
+    .chips button { border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 0.76rem; padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+    .chips button:hover { color: var(--paper); border-color: rgba(201,111,63,0.45); }
+    textarea { width: 100%; min-height: 120px; background: #13161b; border: 1px solid var(--line); border-radius: 9px; color: var(--paper); padding: 12px; font: inherit; font-size: 0.88rem; line-height: 1.5; resize: vertical; }
+    textarea:focus { outline: 2px solid rgba(201,111,63,0.45); outline-offset: 1px; }
+    .micro { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .cred { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 22px 0; }
+    .cred-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .cred-grid div { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+    .cred-grid b { display: block; color: var(--paper); font-size: 0.9rem; margin-bottom: 4px; }
+    .faq details { border-bottom: 1px solid var(--line); padding: 15px 0; }
+    .faq summary { cursor: pointer; list-style: none; font-size: 0.94rem; font-weight: 500; display: flex; justify-content: space-between; gap: 16px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; font-family: var(--mono); color: var(--copper); }
+    .faq details[open] summary::after { content: "–"; }
+    .faq p { color: var(--muted); line-height: 1.6; margin: 10px 0 0; max-width: 62ch; font-size: 0.88rem; }
+    footer { border-top: 1px solid var(--line); padding: 24px 0 40px; }
+    .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+    .foot a { color: var(--muted); text-decoration: none; }
+    @media (max-width: 900px) { .doors, .tool, .audit { grid-template-columns: 1fr; } .cred-grid { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="index.html">PINTEQ<span>.</span></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#quote">Quote</a>
+      <a href="#explore">Explore</a>
+      <a href="#talk">Talk</a>
+      <a href="demo.html">Demo</a>
+    </nav>
+    <a class="btn btn-primary" style="padding:9px 16px;font-size:0.8rem" href="#quote">Get a quote</a>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Quoting systems for industrial manufacturers</p>
+      <h1>Start where you are.</h1>
+      <p class="lede">A quote in five minutes. The system as deep as you want. A person in two.</p>
+
+      <div class="doors">
+        <a class="door" href="#quote">
+          <div>
+            <div class="n">01 · A QUOTE</div>
+            <h2>See a panel quote</h2>
+            <p>BOM, example pricing, margin, and a band — before you share anything.</p>
+          </div>
+          <div class="time"><b>5 minutes</b> →</div>
+        </a>
+        <a class="door" href="#explore">
+          <div>
+            <div class="n">02 · THE SYSTEM</div>
+            <h2>Go as deep as you want</h2>
+            <p>The quote, sourcing, RFQ, catalog, audit — one layer at a time.</p>
+          </div>
+          <div class="time"><b>As deep as you want</b> →</div>
+        </a>
+        <a class="door" href="#talk">
+          <div>
+            <div class="n">03 · A PERSON</div>
+            <h2>Write to Matthew</h2>
+            <p>No form. Tell me what you're quoting, or what you're stuck on.</p>
+          </div>
+          <div class="time"><b>2 minutes</b> →</div>
+        </a>
+      </div>
+    </section>
+
+    <section id="quote">
+      <h2>A quote you can review in five minutes.</h2>
+      <p class="sub">Pick the panel and a few specs. The quote updates as you go — example pricing, a readable BOM, and the margin. No upload, no account.</p>
+      <div class="tool">
+        <div class="panel">
+          <div class="group">
+            <div class="label">What are you quoting?</div>
+            <div class="seg" id="job-seg">
+              <button data-job="panel" class="on">Control panel</button>
+              <button data-job="skid">Skid</button>
+              <button data-job="retrofit">Retrofit</button>
+            </div>
+          </div>
+          <div class="group">
+            <div class="label">Size</div>
+            <div class="seg" id="size-seg">
+              <button data-size="small">Small</button>
+              <button data-size="medium" class="on">Medium</button>
+              <button data-size="large">Large</button>
+            </div>
+          </div>
+          <div class="group">
+            <div class="label">Voltage</div>
+            <div class="seg" id="volt-seg">
+              <button data-volt="480" class="on">480 V</button>
+              <button data-volt="240">240 V</button>
+              <button data-volt="208">208 V</button>
+            </div>
+          </div>
+          <div class="group">
+            <div class="label">Phase</div>
+            <div class="seg" id="phase-seg">
+              <button data-phase="3" class="on">3-phase</button>
+              <button data-phase="1">1-phase</button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="io">I/O count</label><input id="io" type="number" min="0" max="128" value="16" /></div>
+            <div class="field"><label for="vfds">Drives (VFDs) · 5 hp assumed</label><input id="vfds" type="number" min="0" max="12" value="0" /></div>
+          </div>
+          <p class="micro" style="margin-top:14px">Example pricing · your costs later</p>
+        </div>
+
+        <div class="quote">
+          <div class="quote-top"><span>Example quote</span><span>ROM</span></div>
+          <div class="quote-title" id="q-title">Control panel</div>
+          <div class="quote-sub" id="q-sub">Medium · 16 I/O · 0 drives</div>
+          <div id="q-lines"></div>
+          <div class="qdivide"></div>
+          <div class="qtotal"><span>Cost</span><span class="num" id="q-cost">—</span></div>
+          <div class="qtotal strong"><span>Indicative sell</span><span class="num" id="q-sell">—</span></div>
+          <div class="chip" id="q-margin">28% target margin</div>
+          <div class="band">ROM ±25% · example pricing and standard labor. <b>Your part costs replace these in the review.</b></div>
+          <div class="disclaimer">Not a binding quote. Assumptions listed on the full quote.</div>
+          <div class="actions">
+            <a class="btn btn-primary" href="first-quote.html">Open the full quote</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="explore">
+      <h2>The system, one layer at a time.</h2>
+      <p class="sub">Start with the 60-second audit. Open a layer only if you want it. The depth is the point.</p>
+
+      <div class="audit">
+        <div class="panel">
+          <div class="label" style="font-family:var(--mono);font-size:0.6rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">A 60-second audit</div>
+          <div id="audit-qs"></div>
+          <p class="micro" id="audit-count" style="margin-top:8px">0 of 5</p>
+        </div>
+        <div class="panel">
+          <div class="score" id="audit-score">—</div>
+          <p class="sub" id="audit-verdict" style="margin:6px 0 12px;font-size:0.86rem">Tick what's true. The result is a starting point, not a diagnosis.</p>
+          <a class="btn btn-ghost" href="audit.html">The $750 audit →</a>
+        </div>
+      </div>
+
+      <div class="layers">
+        <details class="layer" open>
+          <summary><span><span class="k">01</span> · The quote</span></summary>
+          <p>The BOM, the pricing chain, the margin floor, the quote document. Every line traces back to a catalog entry and a rule. <a href="first-quote.html">Open the quote tool →</a></p>
+        </details>
+        <details class="layer">
+          <summary><span><span class="k">02</span> · The sourcing</span></summary>
+          <p>Same part, three distributors, different price and lead. Landed cost includes duty and transit; the band tells you what you usually pay. <a href="demo.html">See the sourcing demo →</a></p>
+        </details>
+        <details class="layer">
+          <summary><span><span class="k">03</span> · The RFQ</span></summary>
+          <p>The buyer flags the lines above the band, the system writes a prefilled link, the rep types three fields, the quote updates. No portal. <a href="rfq.html">See the RFQ loop →</a></p>
+        </details>
+        <details class="layer">
+          <summary><span><span class="k">04</span> · The catalog</span></summary>
+          <p>Say it how you'd say it on the floor — "3.5 hp VFD, 240V 3-phase" — and get sized results, not keyword noise. <a href="catalog.html">See the spec search →</a></p>
+        </details>
+        <details class="layer">
+          <summary><span><span class="k">05</span> · The audit</span></summary>
+          <p>Two weeks, fixed price: where the time goes, where margin leaks, three fixes. The rungs before the software. <a href="audit.html">See the audit →</a></p>
+        </details>
+        <details class="layer">
+          <summary><span><span class="k">06</span> · The panel</span></summary>
+          <p>A modular food-processing control panel — AB, IDEC, or open hardware, documented, with batch and CIP logic. <a href="mailto:matthew@pinteq.co?subject=Reference%20build">Ask for the reference build →</a></p>
+        </details>
+      </div>
+    </section>
+
+    <section id="talk">
+      <h2>A person, in two minutes.</h2>
+      <p class="sub">No form. Write a message; it opens in your email. Tell me what you're quoting, or what's not working.</p>
+      <div class="panel">
+        <div class="chat">
+          <div class="bubble">Hi — I'm Matthew. What are you trying to quote?</div>
+          <div class="chips">
+            <button data-prompt="I need a quote for a control panel. Here's the RFQ: ">A panel quote</button>
+            <button data-prompt="I'd like to talk about the $750 quoting audit. ">The audit</button>
+            <button data-prompt="I have a question about the system. ">A question</button>
+          </div>
+          <textarea id="msg" placeholder="Tell me what you're quoting, the deadline, and what you have (RFQ, drawings, price file — or nothing)."></textarea>
+          <div class="actions">
+            <button class="btn btn-primary" id="send">Send to Matthew</button>
+            <button class="btn btn-ghost" id="copy">Copy message</button>
+          </div>
+          <p class="micro" id="talk-status">Opens your email · no fields · no account</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cred">
+      <div class="cred-grid">
+        <div><b>Built from a production CPQ</b>Quote revisions, margin floors, catalog import, 129 tests.</div>
+        <div><b>Three platforms</b>Allen-Bradley, IDEC, open hardware — compared, not preached.</div>
+        <div><b>Documentation</b>Wiring, I/O, program backup, as-built — handed over.</div>
+        <div><b>One person</b>No call center. The person who quotes is the person who answers.</div>
+      </div>
+    </section>
+
+    <section class="faq" aria-label="Questions">
+      <details>
+        <summary>Is the quote real?</summary>
+        <p>No. It's an example with assumptions listed — a planning estimate, not a binding quote. The full quote page says so.</p>
+      </details>
+      <details>
+        <summary>Do I need to upload anything?</summary>
+        <p>No. The estimate works without a price file or drawings. Your costs replace the examples in the review.</p>
+      </details>
+      <details>
+        <summary>What does the paid work cost?</summary>
+        <p>The audit is $750 fixed. A CPQ pilot is $6–12k, scoped. The panel work is quoted per job.</p>
+      </details>
+      <details>
+        <summary>Can I just talk to someone?</summary>
+        <p>Yes — <a href="#talk" style="color:var(--copper-2)">write a message</a>. No form, no account.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span>© 2026 Pinteq LLC</span>
+      <span>Quoting systems for industrial manufacturers</span>
+      <a href="mailto:matthew@pinteq.co">matthew@pinteq.co</a>
+    </div>
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
+    const state = { job: "panel", size: "medium", volt: "480", phase: "3", io: 16, vfds: 0 };
+
+    const JOB_LABEL = { panel: "Control panel", skid: "Skid", retrofit: "Retrofit" };
+    const SIZE_FACTOR = { small: 1, medium: 1.6, large: 2.4 };
+    const VOLT_FACTOR = { "480": 1, "240": 1.08, "208": 1.12 };
+    const PHASE_FACTOR = { "3": 1, "1": 0.9 };
+
+    function estimate() {
+      const sf = SIZE_FACTOR[state.size];
+      const io = Math.max(0, Math.min(128, Number(state.io) || 0));
+      const vfds = Math.max(0, Math.min(12, Number(state.vfds) || 0));
+      const enclosure = 380 * sf;
+      const plc = io <= 16 ? 420 : io <= 32 ? 650 : 1200;
+      const hmi = state.size === "small" ? 612 : state.size === "medium" ? 850 : 1400;
+      const psu = 128 * sf;
+      const phaseF = PHASE_FACTOR[state.phase] || 1;
+      const disconnect = 145 * sf * (state.phase === "1" ? 0.85 : 1);
+      const terminals = 48 * sf + io * 2;
+      const voltF = VOLT_FACTOR[state.volt] || 1;
+      const drives = vfds * 510 * sf * voltF * phaseF;
+      const misc = 150 * sf;
+      const material = enclosure + plc + hmi + psu + disconnect + terminals + drives + misc;
+      const laborHours = 6 + io * 0.5 + vfds * 2;
+      const labor = Math.round(laborHours * 0.7) * 85 + Math.round(laborHours * 0.3) * 95;
+      const freight = 180;
+      const cost = material + labor + freight;
+      return { material, labor, freight, cost, sell: cost / 0.72, laborHours };
+    }
+
+    function renderQuote() {
+      if (state.volt === "480" && state.phase === "1") state.phase = "3";
+      const e = estimate();
+      $("q-title").textContent = JOB_LABEL[state.job];
+      $("q-sub").textContent = `${state.size[0].toUpperCase() + state.size.slice(1)} · ${state.volt} V · ${state.phase}Ø · ${state.io} I/O · ${state.vfds} drive${state.vfds === 1 ? "" : "s"}`;
+      $("q-lines").innerHTML = [
+        ["Material (BOM)", e.material],
+        [`Labor — ${e.laborHours} h`, e.labor],
+        ["Freight", e.freight],
+      ].map(([l, v]) => `<div class="qline"><span>${l}</span><span class="num">${money(v)}</span></div>`).join("");
+      $("q-cost").textContent = money(e.cost);
+      $("q-sell").textContent = money(e.sell);
+      document.querySelectorAll("#phase-seg button").forEach((b) => {
+        b.disabled = b.dataset.phase === "1" && state.volt === "480";
+        b.classList.toggle("on", b.dataset.phase === state.phase);
+      });
+    }
+
+    function bindSeg(id, key) {
+      document.querySelectorAll(`#${id} button`).forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll(`#${id} button`).forEach((x) => x.classList.toggle("on", x === b));
+          state[key] = b.dataset[key];
+          renderQuote();
+        });
+      });
+    }
+    bindSeg("job-seg", "job");
+    bindSeg("size-seg", "size");
+    bindSeg("volt-seg", "volt");
+    bindSeg("phase-seg", "phase");
+    $("io").addEventListener("input", (e) => { state.io = Number(e.target.value) || 0; renderQuote(); });
+    $("vfds").addEventListener("input", (e) => { state.vfds = Number(e.target.value) || 0; renderQuote(); });
+
+    // 60-second audit
+    const QUESTIONS = [
+      "A typical quote takes more than a day.",
+      "More than one person builds a quote.",
+      "Margin is checked after the quote is sent.",
+      "The catalog lives in a spreadsheet.",
+      "Revisions are retyped from scratch.",
+    ];
+    $("audit-qs").innerHTML = QUESTIONS.map((q, i) =>
+      `<label class="qcheck"><input type="checkbox" data-i="${i}" /> ${q}</label>`).join("");
+    const checks = [...document.querySelectorAll("#audit-qs input")];
+    function renderAudit() {
+      const n = checks.filter((c) => c.checked).length;
+      $("audit-count").textContent = `${n} of 5`;
+      const verdict = n === 0
+        ? "Lean. The audit is optional."
+        : n <= 2
+          ? "A gap or two. The audit will find them."
+          : n <= 4
+            ? "The process is the bottleneck. Start with the audit."
+            : "Almost every symptom. The audit is the next step.";
+      $("audit-score").textContent = `${n}/5`;
+      $("audit-verdict").textContent = verdict;
+    }
+    checks.forEach((c) => c.addEventListener("change", renderAudit));
+    renderAudit();
+
+    // Talk composer
+    document.querySelectorAll(".chips button").forEach((b) => {
+      b.addEventListener("click", () => {
+        $("msg").value = b.dataset.prompt + $("msg").value;
+        $("msg").focus();
+      });
+    });
+    function messageBody() {
+      return `Name: (add your name)\nCompany: (add your company)\n\n${$("msg").value}`;
+    }
+    $("send").addEventListener("click", () => {
+      if ($("msg").value.trim().length < 10) {
+        $("talk-status").textContent = "Add a line or two first.";
+        return;
+      }
+      $("talk-status").textContent = "Opened your email — send it when ready.";
+      try {
+        window.location.href = `mailto:matthew@pinteq.co?subject=${encodeURIComponent("Pinteq — message")}&body=${encodeURIComponent(messageBody())}`;
+      } catch (_) {}
+    });
+    $("copy").addEventListener("click", () => {
+      const text = `To: matthew@pinteq.co\n\n${messageBody()}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => { $("talk-status").textContent = "Message copied."; }).catch(() => {
+          $("talk-status").textContent = "Copy failed — select the message and copy it.";
+        });
+      } else {
+        $("msg").select();
+        $("talk-status").textContent = "Select the message and copy it.";
+      }
+    });
+
+    renderQuote();
+  </script>
+</body>
+</html>
