@@ -57,6 +57,8 @@
     .config th { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
     .config td:first-child { width: 34%; color: var(--muted); }
     .config th.num, .config td.num { text-align: right; }
+    .bom-table td:first-child { width: 18%; font-family: var(--mono); font-size: 10px; color: var(--ink); }
+    .appendix-note { font-size: 9.5px; color: var(--muted); margin: 6px 0 0; }
     .doc-list { margin: 0 0 0 14px; padding: 0; font-size: 11px; }
     .doc-list li { margin: 1px 0; }
     .options { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; }
@@ -237,7 +239,7 @@
     </section>
 
     <section class="appendix">
-      <h2>Appendix — panel configuration</h2>
+      <h2>Appendix — configuration &amp; BOM</h2>
       <p class="appendix-sub">The technical detail behind the quotation.</p>
 
       <h3>Configuration</h3>
@@ -250,6 +252,13 @@
         <thead><tr><th>Type</th><th class="num">Count</th></tr></thead>
         <tbody id="io-rows"></tbody>
       </table>
+
+      <h3>Bill of materials</h3>
+      <table class="config bom-table">
+        <thead><tr><th>SKU</th><th>Description</th><th class="num">Qty</th><th>Vendor</th></tr></thead>
+        <tbody id="bom-rows"></tbody>
+      </table>
+      <p class="appendix-note">Part numbers are representative of the configured panel; the final BOM is confirmed at order.</p>
 
       <h3>Documentation included</h3>
       <ul class="doc-list">
@@ -401,6 +410,17 @@
       ];
       $("config-rows").innerHTML = configRows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
       $("io-rows").innerHTML = [["Digital in", e.di], ["Digital out", e.dout], ["Analog in", e.ai], ["Analog out", e.ao], ["Total", e.io]].map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join("");
+      const plcSku = state.plc === "Allen-Bradley" ? "PLC-AB-34" : state.plc === "IDEC" ? "PLC-IDEC-34" : "PLC-OPEN-34";
+      const bomRows = [
+        [`ENC-${state.nema}-${state.size.slice(0, 1).toUpperCase()}`, `NEMA ${state.nema} ${state.size} enclosure`, 1, "Panel fab"],
+        [`DISC-${state.disconnect}A`, `${state.disconnect} A non-fused disconnect, 3-pole`, 1, "Northline"],
+        ["PSU-24-10", "24 VDC 10 A power supply", 1, "Keystone"],
+        [plcSku, `${state.plc} PLC, ${e.io} I/O`, 1, "Lakeshore"],
+        [`HMI-${state.hmi.replace('"', "")}`, `${state.hmi} in color HMI`, 1, "Lakeshore"],
+        ["TERM-KIT", "Terminals, wire, labels", 1, "Pacific"],
+        ...(e.vfds ? [[`VFD-${state.hp.replace(" hp", "")}-${state.volt.replace(" V", "")}`, `${state.hp} VFD, ${state.volt} ${state.phase}-phase`, e.vfds, "Northline"]] : []),
+      ];
+      $("bom-rows").innerHTML = bomRows.map(([sku, desc, qty, vendor]) => `<tr><td>${sku}</td><td>${desc}</td><td class="num">${qty}</td><td>${vendor}</td></tr>`).join("");
       $("ov-project").textContent = state.project || "—";
       $("ov-system").textContent = PRODUCT_LABEL[state.product] || "Control panel";
       $("ov-app").textContent = INDUSTRY_LABEL[state.industry] || "Industrial";
