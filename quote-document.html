@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quotation — Pinteq</title>
+  <meta name="description" content="A customer-ready quotation for a configured control panel." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #171717; --muted: #5b5b5b; --line: #d8d3c8; --paper: #fffdf8;
+      --red: #c8401f; --red-2: #e64223; --cream: #f6efdd;
+      --sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+      --slab: "Bitter", Georgia, serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: #e9e3d6; color: var(--ink); font-family: var(--sans); font-size: 13px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .toolbar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 18px; background: #1f2427; color: #fff; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; }
+    .toolbar a { color: #fff; text-decoration: none; }
+    .toolbar button { background: var(--red); color: #fff; border: 0; border-radius: 3px; padding: 8px 14px; font: inherit; cursor: pointer; }
+    .doc { width: 8.5in; max-width: 100%; margin: 26px auto 60px; background: var(--paper); padding: 0.55in 0.6in 0.5in; box-shadow: 0 18px 50px rgba(0,0,0,0.18); }
+    .doc-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
+    .brand { font-family: var(--mono); font-size: 22px; letter-spacing: 0.28em; font-weight: 500; }
+    .brand span { color: var(--red); }
+    .doc-title { font-family: var(--slab); font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+    .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; }
+    .party { font-size: 12px; line-height: 1.55; }
+    .party .label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .party.right { text-align: right; }
+    .meta { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; margin-top: 14px; }
+    .meta div span { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .meta div b { font-weight: 500; font-size: 12px; }
+    table.items { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    table.items th { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 500; text-align: left; border-bottom: 1px solid var(--ink); padding: 6px 6px; }
+    table.items th.num, table.items td.num { text-align: right; }
+    table.items td { border-bottom: 1px solid var(--line); padding: 10px 6px; vertical-align: top; }
+    table.items td.num { font-family: var(--mono); white-space: nowrap; }
+    .line-title { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+    .line-sub { color: var(--muted); font-size: 11px; margin-bottom: 8px; }
+    .scope { font-size: 11px; line-height: 1.5; }
+    .scope h4 { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); margin: 9px 0 3px; }
+    .scope ul { margin: 0 0 0 14px; padding: 0; }
+    .scope li { margin: 1px 0; }
+    .totals { display: grid; gap: 3px; margin: 14px 0 0 auto; width: 3.2in; }
+    .totals div { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+    .totals div span { color: var(--muted); }
+    .totals div b { font-family: var(--mono); font-weight: 500; }
+    .totals .grand { border-top: 1px solid var(--ink); margin-top: 4px; padding-top: 5px; font-size: 14px; font-weight: 600; }
+    .totals .grand b { font-weight: 600; }
+    .terms { margin-top: 22px; border-top: 1px solid var(--ink); padding-top: 12px; }
+    .terms h3 { font-family: var(--slab); font-size: 15px; margin: 0 0 8px; }
+    .terms-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; font-size: 11px; line-height: 1.55; }
+    .terms-grid h4 { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); margin: 0 0 4px; }
+    .terms-grid p, .terms-grid ul { margin: 0 0 8px; padding: 0; }
+    .terms-grid ul { margin-left: 14px; }
+    .terms-note { font-size: 10px; color: var(--muted); margin-top: 10px; line-height: 1.55; }
+    .signature { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .signature p { font-size: 11px; margin: 0 0 16px; }
+    .sign-lines { display: grid; grid-template-columns: 2fr 1fr; gap: 26px; }
+    .sign-lines div { border-top: 1px solid var(--ink); padding-top: 4px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .doc-foot { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); margin-top: 24px; padding-top: 8px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    @page { size: letter; margin: 0.55in 0.6in; }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none !important; }
+      .doc { width: auto; max-width: none; margin: 0; padding: 0; box-shadow: none; }
+      .terms { break-before: page; }
+      .signature { break-inside: avoid; }
+      .scope h4 { break-after: avoid; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="panel.html">← Back to the panel</a>
+    <button id="print">Print / Save PDF</button>
+  </div>
+
+  <article class="doc">
+    <header class="doc-head">
+      <div class="brand">PINTEQ<span>.</span></div>
+      <div class="doc-title">Quotation</div>
+    </header>
+
+    <div class="parties">
+      <div class="party">
+        <div class="label">Customer</div>
+        <b id="cust-name">Acme Foods</b><br />
+        <span id="cust-addr">100 Example Ave<br />Kalamazoo, MI 49004</span><br />
+        <span id="cust-email">buyer@acmefoods.example</span>
+      </div>
+      <div class="party right">
+        <div class="label">From</div>
+        <b>Pinteq LLC</b><br />
+        Michigan<br />
+        matthew@pinteq.co
+      </div>
+    </div>
+
+    <div class="meta">
+      <div><span>Quotation number</span><b id="q-no">CQ-2601-104</b></div>
+      <div><span>Date</span><b id="q-date"></b></div>
+      <div><span>Valid for</span><b id="q-valid">30 days</b></div>
+    </div>
+
+    <table class="items">
+      <thead>
+        <tr><th>Item</th><th>Qty</th><th>Description</th><th class="num">Net price</th><th class="num">Total</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A</td>
+          <td>1</td>
+          <td>
+            <div class="line-title" id="line-title">Line 4 control panel</div>
+            <div class="line-sub" id="line-sub"></div>
+            <div class="scope" id="scope"></div>
+          </td>
+          <td class="num" id="line-net"></td>
+          <td class="num" id="line-total"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="totals">
+      <div><span>Subtotal</span><b id="subtotal">—</b></div>
+      <div id="discount-row" hidden><span>Discount</span><b id="discount">—</b></div>
+      <div id="tax-row" hidden><span>Sales tax</span><b id="tax">—</b></div>
+      <div class="grand"><span>Total</span><b id="total">—</b></div>
+    </div>
+
+    <section class="terms">
+      <h3>Terms and conditions</h3>
+      <div class="terms-grid">
+        <div>
+          <h4>Commercial</h4>
+          <p>
+            <b>Validity:</b> <span id="term-valid">30</span> days from the date above.<br />
+            <b>Payment:</b> 50% ARO; 50% prior to delivery.<br />
+            <b>Delivery:</b> 8–10 weeks ARO.<br />
+            <b>Freight:</b> included within the continental US; outside quoted separately.<br />
+            <b>Sales tax:</b> applicable unless an exemption certificate is provided.<br />
+            <b>FOB:</b> Michigan.
+          </p>
+          <h4>Changes</h4>
+          <p>Change orders are quoted before work begins. The quote is based on the configuration above; final pricing is subject to part confirmation and review.</p>
+        </div>
+        <div>
+          <h4>Warranty</h4>
+          <p>One year on parts and workmanship. Excludes misuse, site wiring, consumables, and damage outside the panel.</p>
+          <h4>Support</h4>
+          <p>Remote commissioning included. Onsite support and training quoted separately.</p>
+          <h4>Not included</h4>
+          <ul>
+            <li>Installation and site wiring</li>
+            <li>Utilities and permits</li>
+            <li>Freight outside the continental US</li>
+            <li>Sales tax</li>
+          </ul>
+        </div>
+      </div>
+      <div class="terms-note">
+        This quotation is offered under the terms described here. It is a planning estimate based on
+        example catalog pricing; the final quote is confirmed after part and design review.
+      </div>
+    </section>
+
+    <section class="signature">
+      <p>By signing below, you agree to purchase the equipment described under the terms and conditions set forth by Pinteq LLC.</p>
+      <div class="sign-lines">
+        <div>Signature</div>
+        <div>Date</div>
+      </div>
+      <div class="sign-lines" style="margin-top:18px">
+        <div>Name / title</div>
+        <div>Purchase order</div>
+      </div>
+    </section>
+
+    <footer class="doc-foot">
+      <span>Pinteq LLC · Quotation <span id="foot-no">CQ-2601-104</span></span>
+      <span>matthew@pinteq.co</span>
+    </footer>
+  </article>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
+    const today = new Date();
+    const DEFAULT = {
+      customer: "Acme Foods", project: "Line 4 retrofit",
+      volt: "480 V", phase: "3", disconnect: "200", nema: "4X", size: "medium",
+      plc: "Allen-Bradley", hmi: '10"', di: 16, do: 12, ai: 4, ao: 2, vfds: 2, hp: "5 hp",
+      rateEng: 60, rateProd: 35, rateProg: 85, rateTest: 85,
+      overhead: 19, margin: 28, discount: 0, tax: 0, validity: 30,
+    };
+    let state = { ...DEFAULT };
+
+    const SIZE_FACTOR = { small: 1, medium: 1.6, large: 2.4 };
+    const VOLT_FACTOR = { "480 V": 1, "240 V": 1.08, "208 V": 1.12 };
+    const HP_FACTOR = { "1 hp": 0.45, "3 hp": 0.72, "5 hp": 1, "10 hp": 1.55, "20 hp": 2.6 };
+    const PHASE_FACTOR = { "3": 1, "1": 0.9 };
+    const DISCONNECT_PRICE = { "100": 145, "200": 232, "400": 420, "600": 680 };
+    const HMI_PRICE = { '7"': 612, '10"': 850, '15"': 1400 };
+    const PLC_FACTOR = { "Allen-Bradley": 1.25, "IDEC": 1, "Open": 0.85 };
+
+    function estimate() {
+      const s = state;
+      const sf = SIZE_FACTOR[s.size];
+      const di = Math.max(0, Number(s.di) || 0);
+      const dout = Math.max(0, Number(s.do) || 0);
+      const ai = Math.max(0, Number(s.ai) || 0);
+      const ao = Math.max(0, Number(s.ao) || 0);
+      const io = di + dout + ai + ao;
+      const vfds = Math.max(0, Number(s.vfds) || 0);
+      const phaseF = PHASE_FACTOR[s.phase] || 1;
+      const enclosure = 380 * sf + (s.nema === "4X" ? 1200 : 0);
+      const disconnect = DISCONNECT_PRICE[s.disconnect] || 232;
+      const psu = 128 * sf;
+      const plcBase = io <= 16 ? 420 : io <= 32 ? 650 : 1200;
+      const plc = plcBase * (PLC_FACTOR[s.plc] || 1);
+      const hmi = HMI_PRICE[s.hmi] || 850;
+      const terminals = 48 * sf + io * 2;
+      const misc = 150 * sf;
+      const driveUnit = 510 * sf * (VOLT_FACTOR[s.volt] || 1) * (HP_FACTOR[s.hp] || 1) * phaseF;
+      const drives = vfds * driveUnit;
+      const material = enclosure + disconnect + psu + plc + hmi + terminals + misc + drives;
+      const hours = {
+        engineering: 2 + io * 0.08 + vfds * 0.5 + (s.plc === "Allen-Bradley" ? 1 : 0),
+        production: 6 + io * 0.35 + vfds * 1.2,
+        programming: 2 + io * 0.1 + vfds * 0.6 + (s.hmi === '15"' ? 1 : 0),
+        testing: 1 + vfds * 0.3 + io * 0.03,
+      };
+      const labor = hours.engineering * s.rateEng + hours.production * s.rateProd + hours.programming * s.rateProg + hours.testing * s.rateTest;
+      const overheadCost = (material + labor) * (s.overhead / 100);
+      const freight = 180;
+      const cost = material + labor + overheadCost + freight;
+      const sell = cost / (1 - s.margin / 100);
+      const discount = sell * (s.discount / 100);
+      const net = sell - discount;
+      const tax = net * (s.tax / 100);
+      const total = net + tax;
+      return { io, di, dout, ai, ao, vfds, sell, discount, net, tax, total, hours };
+    }
+
+    function scopeHtml(e) {
+      const sections = [
+        ["Electrical", [`${state.volt}, ${state.phase}-phase, 60 Hz`, `${state.disconnect} A main disconnect`, "24 VDC control voltage", "Surge protection and terminal blocks"]],
+        ["Enclosure", [`NEMA ${state.nema} ${state.size} enclosure`, state.nema === "4X" ? "Stainless finish" : "Powder-coat finish", "Wireway, labeling, and nameplate"]],
+        ["Control", [`${state.plc} PLC`, `${state.hmi} in color HMI`, `${e.io} I/O (${e.di} DI / ${e.dout} DO / ${e.ai} AI / ${e.ao} AO)`, "Ethernet communication"]],
+        ["Drives", e.vfds ? [`${e.vfds} × ${state.hp} VFD, ${state.volt} ${state.phase}-phase`, "Speed control and motor feedback"] : ["No drives in this configuration"]],
+        ["Safety", ["E-stop and labeled controls", "Designed to UL 508A and NFPA 79", "SCCR coordination available"]],
+        ["Documentation", ["Wiring diagrams", "I/O list", "Program backup", "As-built drawings", "O&M manual"]],
+        ["Included services", ["Engineering and design", "Assembly and wiring", "Factory acceptance test"]],
+        ["Not included", ["Installation and site wiring", "Utilities and permits", "Freight outside the continental US", "Sales tax"]],
+      ];
+      return sections.map(([h, items]) => `<h4>${h}</h4><ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>`).join("");
+    }
+
+    function render() {
+      const e = estimate();
+      const valid = new Date(today.getTime() + state.validity * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+      $("cust-name").textContent = state.customer || "Customer";
+      $("q-no").textContent = "CQ-2601-104";
+      $("foot-no").textContent = "CQ-2601-104";
+      $("q-date").textContent = today.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      $("q-valid").textContent = `${state.validity} days (to ${valid})`;
+      $("term-valid").textContent = state.validity;
+      $("line-title").textContent = state.project || "Control panel";
+      $("line-sub").textContent = `NEMA ${state.nema} · ${state.volt} · ${state.phase}-phase · ${e.io} I/O · ${e.vfds} drive${e.vfds === 1 ? "" : "s"}`;
+      $("scope").innerHTML = scopeHtml(e);
+
+      $("line-net").textContent = money(e.sell);
+      $("line-total").textContent = money(e.net);
+      $("subtotal").textContent = money(e.sell);
+      $("discount-row").hidden = !e.discount;
+      $("discount").textContent = `− ${money(e.discount)}`;
+      $("tax-row").hidden = !e.tax;
+      $("tax").textContent = money(e.tax);
+      $("total").textContent = money(e.total);
+    }
+
+    const raw = location.hash.startsWith("#s=") ? location.hash.slice(3) : "";
+    if (raw) {
+      try { state = { ...DEFAULT, ...JSON.parse(atob(decodeURIComponent(raw))) }; } catch (_) {}
+    }
+    $("print").addEventListener("click", () => window.print());
+    render();
+  </script>
+</body>
+</html>

@@ -445,6 +445,7 @@
         <div class="quote-foot">
           <div class="fine"><b style="color:var(--ink)">Draft in pencil. Send in ink.</b><br>Pinteq LLC · Michigan · matthew@pinteq.co</div>
           <div class="quote-actions">
+            <a class="btn btn-ghost" id="customer-quote" href="quote-document.html">Customer quote</a>
             <button class="btn btn-ghost" id="customer-change">Customer change</button>
             <button class="btn btn-ghost" id="print">Print</button>
             <button class="btn btn-ghost" id="share">Share</button>
@@ -676,6 +677,7 @@
       renderReview();
       renderQuote();
       renderStage();
+      $("customer-quote").href = `quote-document.html#s=${encodeURIComponent(btoa(JSON.stringify(state)))}`;
       renderChange();
       $("caption").innerHTML = state.commissioned
         ? "<b>Commissioned.</b> Hover a marker for the line; the quote is below."
