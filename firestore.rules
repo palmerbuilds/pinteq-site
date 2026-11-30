@@ -28,6 +28,16 @@ service cloud.firestore {
         && request.resource.data.message.size() < 4000;
       allow read, update, delete: if false;
     }
+    // First-party usage and client errors: write-only.
+    match /pageviews/{viewId} {
+      allow create: if request.resource.data.path is string
+        && request.resource.data.sid is string;
+      allow read, update, delete: if false;
+    }
+    match /client_errors/{errorId} {
+      allow create: if request.resource.data.message is string;
+      allow read, update, delete: if false;
+    }
     // Closed by default until shop auth lands.
     match /{document=**} {
       allow read, write: if false;

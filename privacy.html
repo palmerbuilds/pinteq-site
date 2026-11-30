@@ -59,6 +59,7 @@
       <li><b>What you send us</b> — your name, company, email, and the message you write on the contact form.</li>
       <li><b>What you build</b> — the customer, project, panel configuration, line items, totals, and the shop settings and catalog you enter to prepare a quotation.</li>
       <li><b>Technical records</b> — standard web-server logs from Firebase Hosting, such as IP address, browser, and the page requested.</li>
+      <li><b>Usage records</b> — the page path, a random session id, and any client-side error text, recorded to understand what is used and what breaks. No email, no advertising.</li>
     </ul>
 
     <h2>How we use it</h2>
@@ -68,7 +69,7 @@
     <p>Quotations and contact messages are stored in Google Firebase (Cloud Firestore) in the United States. The site is served by Firebase Hosting. Shop settings, catalog imports, and the local revision list are stored in your browser's localStorage on your device.</p>
 
     <h2>Cookies and local storage</h2>
-    <p>We do not set advertising or analytics cookies. The site uses browser localStorage to remember shop settings, the catalog, and local revisions. Firebase may set technical storage required to serve and secure the site.</p>
+    <p>We do not set advertising or analytics cookies. The site uses browser localStorage to remember shop settings, the catalog, and local revisions, and sessionStorage for a random session id used in the usage records. Firebase may set technical storage required to serve and secure the site.</p>
 
     <h2>Retention</h2>
     <p>Quotations are kept as business records. Contact messages are kept until the inquiry is resolved and then for a reasonable period. You can ask us to delete your information at any time.</p>
@@ -88,5 +89,6 @@
       <a href="mailto:matthew@pinteq.co">matthew@pinteq.co</a>
     </div>
   </footer>
+  <script type="module" src="pinteq-analytics.js"></script>
 </body>
 </html>
