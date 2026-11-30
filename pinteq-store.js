@@ -42,3 +42,17 @@ export async function saveChangeRequest(req) {
     createdAt: serverTimestamp(),
   });
 }
+
+export async function saveAcceptance(a) {
+  await addDoc(collection(db, "acceptances"), {
+    quoteId: a.quoteId,
+    quoteNo: a.quoteNo || "",
+    customer: a.customer || "",
+    project: a.project || "",
+    total: Number(a.total) || 0,
+    name: a.name,
+    title: a.title || "",
+    email: a.email,
+    createdAt: serverTimestamp(),
+  });
+}

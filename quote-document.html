@@ -318,6 +318,8 @@
       </div>
     </section>
 
+    <p class="change-link no-print" id="accept-link" hidden><a href="#">Accept this quotation →</a></p>
+
     <p class="change-link no-print" id="change-link" hidden><a href="#">Need a change? Request one →</a></p>
 
     <p class="thanks">Thank you for considering Pinteq for your project. Questions? matthew@pinteq.co.</p>
@@ -614,6 +616,13 @@
       document.title = `Quotation ${doc.quoteNo || ""} — ${c.name || "Pinteq"}`;
     }
 
+    function showAcceptLink(id) {
+      if (!id) return;
+      const el = $("accept-link");
+      el.hidden = false;
+      el.querySelector("a").href = `accept.html?q=${encodeURIComponent(id)}`;
+    }
+
     function showChangeLink(id) {
       if (!id) return;
       const el = $("change-link");
@@ -693,6 +702,7 @@
         const url = `${location.origin}${location.pathname}?q=${id}`;
         history.replaceState(null, "", `?q=${id}`);
         showShare(url, `Saved quotation · ${doc.date}. This link is the record.`);
+        showAcceptLink(id);
         showChangeLink(id);
         $("share").hidden = true;
         $("modules-block").hidden = true;
@@ -748,6 +758,7 @@
         $("modules-block").hidden = true;
         $("share").hidden = true;
         showShare(location.href, `Saved quotation · ${doc.date}. Immutable snapshot.`);
+        showAcceptLink(q);
         showChangeLink(q);
       } catch (err) {
         $("doc-status").hidden = false;

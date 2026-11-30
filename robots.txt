@@ -3,6 +3,7 @@ Allow: /
 Disallow: /quote-document
 Disallow: /change-order
 Disallow: /change-request
+Disallow: /accept
 Disallow: /quote-history
 Disallow: /settings
 Disallow: /catalog-import
