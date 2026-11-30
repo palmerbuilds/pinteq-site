@@ -1,26 +1,54 @@
 {
-  "hosting": {
-    "public": ".",
-    "ignore": [
-      "firebase.json",
-      ".firebaserc",
-      "deploy.sh",
-      "README.md",
-      "preview-*.png",
-      "**/.*",
-      "**/node_modules/**"
-    ],
-    "cleanUrls": true,
-    "trailingSlash": false,
-    "headers": [
-      {
-        "source": "assets/**",
-        "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
-      },
-      {
-        "source": "**/*.@(html|css|js)",
-        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
-      }
-    ]
-  }
+  "hosting": [
+    {
+      "target": "default",
+      "public": ".",
+      "ignore": [
+        "firebase.json",
+        ".firebaserc",
+        "deploy.sh",
+        "README.md",
+        "preview-*.png",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "cleanUrls": true,
+      "trailingSlash": false,
+      "headers": [
+        {
+          "source": "assets/**",
+          "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+        },
+        {
+          "source": "**/*.@(html|css|js)",
+          "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+        }
+      ]
+    },
+    {
+      "target": "app",
+      "public": ".",
+      "ignore": [
+        "firebase.json",
+        ".firebaserc",
+        "deploy.sh",
+        "README.md",
+        "preview-*.png",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "cleanUrls": true,
+      "trailingSlash": false,
+      "headers": [
+        {
+          "source": "assets/**",
+          "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+        },
+        {
+          "source": "**/*.@(html|css|js)",
+          "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+        }
+      ]
+    }
+  ]
 }

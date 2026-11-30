@@ -11,4 +11,4 @@ export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/Projects/_scratch/firebase-cache}
 export FIREBASE_CLI_DISABLE_UPDATE_CHECK=1
 
 FIREBASE="${FIREBASE_CLI:-$HOME/Projects/_scratch/firebase/node_modules/.bin/firebase}"
-"$FIREBASE" deploy --only hosting "$@"
+"$FIREBASE" deploy --only hosting:default,hosting:app "$@"

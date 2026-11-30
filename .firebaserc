@@ -1,5 +1,18 @@
 {
   "projects": {
     "default": "pinteq-site-60a05"
-  }
+  },
+  "targets": {
+    "pinteq-site-60a05": {
+      "hosting": {
+        "app": [
+          "pinteq-quote"
+        ],
+        "default": [
+          "pinteq-site-60a05"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }
