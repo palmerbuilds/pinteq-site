@@ -12,6 +12,14 @@ service cloud.firestore {
         && request.resource.data.doc.totals is map;
       allow update, delete: if false;
     }
+    // Customer change requests: write-only, tied to a quote.
+    match /change_requests/{requestId} {
+      allow create: if request.resource.data.quoteId is string
+        && request.resource.data.email is string
+        && request.resource.data.message is string
+        && request.resource.data.message.size() < 4000;
+      allow read, update, delete: if false;
+    }
     // Landing-page inquiries: write-only.
     match /leads/{leadId} {
       allow create: if request.resource.data.email is string

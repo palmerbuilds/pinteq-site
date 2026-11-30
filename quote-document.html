@@ -72,6 +72,8 @@
     .options-grid b { display: block; font-size: 11px; color: var(--ink); }
     .options-grid span { color: var(--muted); }
     .thanks { margin-top: 16px; font-size: 10.5px; color: var(--muted); }
+    .change-link { margin-top: 14px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; }
+    .change-link a { color: var(--red); text-decoration: none; }
     table.items { width: 100%; border-collapse: collapse; margin-top: 16px; }
     table.items th { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 500; text-align: left; border-bottom: 1px solid var(--ink); padding: 6px 6px; }
     table.items th.num, table.items td.num { text-align: right; }
@@ -313,6 +315,8 @@
         <ul class="doc-list" id="appendix-module-list"></ul>
       </div>
     </section>
+
+    <p class="change-link no-print" id="change-link" hidden><a href="#">Need a change? Request one →</a></p>
 
     <p class="thanks">Thank you for considering Pinteq for your project. Questions? matthew@pinteq.co.</p>
 
@@ -608,6 +612,13 @@
       document.title = `Quotation ${doc.quoteNo || ""} — ${c.name || "Pinteq"}`;
     }
 
+    function showChangeLink(id) {
+      if (!id) return;
+      const el = $("change-link");
+      el.hidden = false;
+      el.querySelector("a").href = `change-request.html?q=${encodeURIComponent(id)}`;
+    }
+
     function showShare(url, status) {
       $("share-bar").hidden = false;
       $("share-url").value = url;
@@ -680,6 +691,7 @@
         const url = `${location.origin}${location.pathname}?q=${id}`;
         history.replaceState(null, "", `?q=${id}`);
         showShare(url, `Saved quotation · ${doc.date}. This link is the record.`);
+        showChangeLink(id);
         $("share").hidden = true;
         $("modules-block").hidden = true;
       } catch (err) {
@@ -734,6 +746,7 @@
         $("modules-block").hidden = true;
         $("share").hidden = true;
         showShare(location.href, `Saved quotation · ${doc.date}. Immutable snapshot.`);
+        showChangeLink(q);
       } catch (err) {
         $("doc-status").hidden = false;
         $("doc-status").textContent = "This quotation could not be loaded. Ask the shop for a new link.";

@@ -29,3 +29,16 @@ export async function saveLead(lead) {
     createdAt: serverTimestamp(),
   });
 }
+
+export async function saveChangeRequest(req) {
+  await addDoc(collection(db, "change_requests"), {
+    quoteId: req.quoteId,
+    quoteNo: req.quoteNo || "",
+    customer: req.customer || "",
+    project: req.project || "",
+    name: req.name,
+    email: req.email,
+    message: req.message,
+    createdAt: serverTimestamp(),
+  });
+}

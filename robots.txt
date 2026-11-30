@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /quote-document
 Disallow: /change-order
+Disallow: /change-request
 Disallow: /quote-history
 Disallow: /settings
 Disallow: /catalog-import
