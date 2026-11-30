@@ -44,3 +44,18 @@ body.cream a[style*="background:var(--red)"],
 body.cream button[style*="background:var(--red)"] {
   background: #c43a1e !important;
 }
+
+body.cream .hero-actions a,
+body.cream p[style*="color:var(--red)"] {
+  color: #a83a1e !important;
+}
+body.cream p[style*="rgba(47,58,61,0.5)"] {
+  color: rgba(47, 58, 61, 0.82) !important;
+}
+
+body.cream .strip {
+  background: #c43a1e !important;
+}
+body.cream .strip span:last-child {
+  opacity: 1 !important;
+}
