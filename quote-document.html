@@ -22,6 +22,8 @@
     .toolbar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 18px; background: #1f2427; color: #fff; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; }
     .toolbar a { color: #fff; text-decoration: none; }
     .toolbar button { background: var(--red); color: #fff; border: 0; border-radius: 3px; padding: 8px 14px; font: inherit; cursor: pointer; }
+    .toolbar button.ghost { background: transparent; border: 1px solid rgba(255,255,255,0.35); }
+    body.show-custom [data-custom] { outline: 2px dashed var(--red); outline-offset: 2px; }
     .doc { width: 8.5in; max-width: 100%; margin: 26px auto 60px; background: var(--paper); padding: 0.55in 0.6in 0.5in; box-shadow: 0 18px 50px rgba(0,0,0,0.18); }
     .doc-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
     .brand { font-family: var(--mono); font-size: 22px; letter-spacing: 0.28em; font-weight: 500; }
@@ -111,18 +113,24 @@
 </head>
 <body>
   <div class="toolbar">
-    <a href="panel.html">← Back to the panel</a>
-    <button id="print">Print / Save PDF</button>
+    <div style="display:flex;gap:16px;align-items:center">
+      <a href="panel.html">← Back to the panel</a>
+      <a href="documents.html">Documents</a>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button id="toggle-custom" class="ghost">Highlight fields</button>
+      <button id="print">Print / Save PDF</button>
+    </div>
   </div>
 
   <article class="doc">
     <header class="doc-head">
-      <div class="brand">PINTEQ<span>.</span></div>
+      <div class="brand" data-custom="Logo">PINTEQ<span>.</span></div>
       <div class="doc-title">Quotation</div>
     </header>
 
     <div class="parties">
-      <div class="party">
+      <div class="party" data-custom="Customer">
         <div class="label">Customer</div>
         <b id="cust-name">Acme Foods</b><br />
         <span id="cust-contact">Jordan Lee</span><br />
@@ -137,13 +145,13 @@
       </div>
     </div>
 
-    <div class="meta">
+    <div class="meta" data-custom="Quote header">
       <div><span>Quotation number</span><b id="q-no">CQ-2601-104</b></div>
       <div><span>Date</span><b id="q-date"></b></div>
       <div><span>Valid for</span><b id="q-valid">30 days</b></div>
     </div>
 
-    <div class="overview">
+    <div class="overview" data-custom="Project overview">
       <div><span>Project</span><b id="ov-project">Line 4 retrofit</b></div>
       <div><span>System</span><b id="ov-system">Control panel</b></div>
       <div><span>Application</span><b id="ov-app">Food &amp; Beverage</b></div>
@@ -157,12 +165,12 @@
       <tbody id="items"></tbody>
     </table>
 
-    <div class="included" id="included" hidden>
+    <div class="included" id="included" data-custom="Included modules" hidden>
       <h4>Included modules</h4>
       <ul id="included-list"></ul>
     </div>
 
-    <div class="options">
+    <div class="options" data-custom="Optional services">
       <h4>Optional services &amp; additions</h4>
       <div class="options-grid">
         <div><b>Remote monitoring</b><span>Setup and monitoring — quote upon request.</span></div>
@@ -171,7 +179,7 @@
       </div>
     </div>
 
-    <div class="modules no-print">
+    <div class="modules no-print" data-custom="Modules">
       <h4>Add modules</h4>
       <label class="module-row"><input type="checkbox" data-module="install" /> <span>Installation &amp; commissioning<small>Field installation, wiring, startup, operator training</small></span><b>$2,500</b></label>
       <label class="module-row"><input type="checkbox" data-module="support" /> <span>Technical support — first year<small>Phone and remote support</small></span><b>$1,200</b></label>
@@ -186,7 +194,7 @@
       <div class="grand"><span>Total</span><b id="total">—</b></div>
     </div>
 
-    <section class="terms">
+    <section class="terms" data-custom="Terms">
       <h3>Terms and conditions</h3>
       <div class="terms-grid">
         <div>
@@ -226,7 +234,7 @@
       </div>
     </section>
 
-    <section class="signature">
+    <section class="signature" data-custom="Signature">
       <p>By signing below, you agree to purchase the equipment described under the terms and conditions set forth by Pinteq LLC.</p>
       <div class="sign-lines">
         <div>Signature</div>
@@ -238,7 +246,7 @@
       </div>
     </section>
 
-    <section class="appendix">
+    <section class="appendix" data-custom="Appendix">
       <h2>Appendix — configuration &amp; BOM</h2>
       <p class="appendix-sub">The technical detail behind the quotation.</p>
 
@@ -394,7 +402,7 @@
         { id: "D", qty: 1, title: "Freight", sub: "Continental US", net: freightShare, total: freightShare },
         ...moduleRows,
       ];
-      $("items").innerHTML = rows.map((r) => `<tr><td>${r.id}</td><td>${r.qty}</td><td><div class="line-title">${r.title}</div><div class="line-sub">${r.sub}</div>${r.scope ? `<div class="scope">${scopeHtml(e)}</div>` : ""}</td><td class="num">${money(r.net)}</td><td class="num">${money(r.total)}</td></tr>`).join("");
+      $("items").innerHTML = rows.map((r) => `<tr data-custom="Line item"><td>${r.id}</td><td>${r.qty}</td><td><div class="line-title">${r.title}</div><div class="line-sub">${r.sub}</div>${r.scope ? `<div class="scope">${scopeHtml(e)}</div>` : ""}</td><td class="num">${money(r.net)}</td><td class="num">${money(r.total)}</td></tr>`).join("");
       const selected = Object.entries(state.modules || {}).filter(([, on]) => on).map(([k]) => MODULES[k]);
       $("included").hidden = !selected.length;
       $("included-list").innerHTML = selected.map((m) => `<li><b>${m.label}</b> — ${m.sub}</li>`).join("");
@@ -452,6 +460,10 @@
         state.modules[el.dataset.module] = el.checked;
         render();
       });
+    });
+    $("toggle-custom").addEventListener("click", () => {
+      document.body.classList.toggle("show-custom");
+      $("toggle-custom").textContent = document.body.classList.contains("show-custom") ? "Hide fields" : "Highlight fields";
     });
     $("print").addEventListener("click", () => window.print());
     render();

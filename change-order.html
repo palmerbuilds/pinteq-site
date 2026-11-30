@@ -22,6 +22,8 @@
     .toolbar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 18px; background: #1f2427; color: #fff; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; }
     .toolbar a { color: #fff; text-decoration: none; }
     .toolbar button { background: var(--red); color: #fff; border: 0; border-radius: 3px; padding: 8px 14px; font: inherit; cursor: pointer; }
+    .toolbar button.ghost { background: transparent; border: 1px solid rgba(255,255,255,0.35); }
+    body.show-custom [data-custom] { outline: 2px dashed var(--red); outline-offset: 2px; }
     .doc { width: 8.5in; max-width: 100%; margin: 26px auto 60px; background: var(--paper); padding: 0.55in 0.6in 0.5in; box-shadow: 0 18px 50px rgba(0,0,0,0.18); }
     .doc-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
     .brand { font-family: var(--mono); font-size: 22px; letter-spacing: 0.28em; font-weight: 500; }
@@ -76,18 +78,24 @@
 </head>
 <body>
   <div class="toolbar">
-    <a href="panel.html">← Back to the panel</a>
-    <button id="print">Print / Save PDF</button>
+    <div style="display:flex;gap:16px;align-items:center">
+      <a href="panel.html">← Back to the panel</a>
+      <a href="documents.html">Documents</a>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button id="toggle-custom" class="ghost">Highlight fields</button>
+      <button id="print">Print / Save PDF</button>
+    </div>
   </div>
 
   <article class="doc">
     <header class="doc-head">
-      <div class="brand">PINTEQ<span>.</span></div>
+      <div class="brand" data-custom="Logo">PINTEQ<span>.</span></div>
       <div class="doc-title">Change order</div>
     </header>
 
     <div class="parties">
-      <div class="party">
+      <div class="party" data-custom="Customer">
         <div class="label">Customer</div>
         <b id="cust-name">Acme Foods</b><br />
         <span id="cust-contact">Jordan Lee</span><br />
@@ -102,7 +110,7 @@
       </div>
     </div>
 
-    <div class="meta">
+    <div class="meta" data-custom="Change order header">
       <div><span>Change order</span><b>CO-01</b></div>
       <div><span>Date</span><b id="co-date"></b></div>
       <div><span>Original quotation</span><b>CQ-2601-104 · Rev A</b></div>
@@ -110,22 +118,22 @@
 
     <p class="intro">This change order amends the quotation referenced above. All other terms of the original quotation remain in effect.</p>
 
-    <div class="request"><span>Requested change</span><b id="co-label">—</b></div>
+    <div class="request" data-custom="Requested change"><span>Requested change</span><b id="co-label">—</b></div>
 
     <table class="items">
       <thead><tr><th>Line</th><th class="num">Before</th><th class="num">After</th><th class="num">Delta</th></tr></thead>
-      <tbody id="co-rows"></tbody>
+      <tbody id="co-rows" data-custom="Delta"></tbody>
     </table>
 
-    <div class="totals">
+    <div class="totals" data-custom="Totals">
       <div><span>Original sell</span><b id="before-sell">—</b></div>
       <div><span>Change</span><b id="delta-sell" class="delta">—</b></div>
       <div class="grand"><span>New sell — Rev B</span><b id="after-sell">—</b></div>
     </div>
 
-    <div class="unchanged" id="unchanged"></div>
+    <div class="unchanged" id="unchanged" data-custom="Unchanged"></div>
 
-    <section class="terms">
+    <section class="terms" data-custom="Terms">
       <h3>Terms</h3>
       <div class="terms-grid">
         <div>
@@ -144,7 +152,7 @@
       <div class="terms-note">All other terms and conditions of the original quotation remain in effect.</div>
     </section>
 
-    <section class="signature">
+    <section class="signature" data-custom="Signature">
       <p>Approved by the customer:</p>
       <div class="sign-lines">
         <div>Signature</div>
@@ -280,6 +288,10 @@
       $("unchanged").innerHTML = `<b>${unchanged.length} of ${cb.length} component lines unchanged.</b> ${unchanged.map((u) => u.name).join(", ")}.`;
     }
 
+    $("toggle-custom").addEventListener("click", () => {
+      document.body.classList.toggle("show-custom");
+      $("toggle-custom").textContent = document.body.classList.contains("show-custom") ? "Hide fields" : "Highlight fields";
+    });
     $("print").addEventListener("click", () => window.print());
     render();
   </script>
