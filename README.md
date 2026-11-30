@@ -1,6 +1,6 @@
 # pinteq-site
 
-**Live:** https://pinteq-quote.web.app — Firebase Hosting site `pinteq-quote` (project `pinteq-site-60a05`). The project's original site, https://pinteq-site-60a05.web.app, is kept in sync.
+**Live:** https://quote.pinteq.co — custom domain on the `pinteq-quote` Firebase Hosting site (project `pinteq-site-60a05`). Also https://pinteq-quote.web.app and https://pinteq-site-60a05.web.app.
 
 Deploy with `./deploy.sh` — it publishes both Hosting targets (`default` and `app`). The config is
 `firebase.json`; `public` is the repo root, with previews and config ignored.
