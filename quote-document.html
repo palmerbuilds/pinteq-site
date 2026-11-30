@@ -267,7 +267,7 @@
         <thead><tr><th>SKU</th><th>Description</th><th class="num">Qty</th><th>Vendor</th></tr></thead>
         <tbody id="bom-rows"></tbody>
       </table>
-      <p class="appendix-note">Part numbers are representative of the configured panel; the final BOM is confirmed at order.</p>
+      <p class="appendix-note" id="bom-source">Part numbers are representative of the configured panel; the final BOM is confirmed at order.</p>
 
       <h3>Documentation included</h3>
       <ul class="doc-list">
@@ -434,7 +434,27 @@
         ["TERM-KIT", "Terminals, wire, labels", 1, "Pacific"],
         ...(e.vfds ? [[`VFD-${state.hp.replace(" hp", "")}-${state.volt.replace(" V", "")}`, `${state.hp} VFD, ${state.volt} ${state.phase}-phase`, e.vfds, "Northline"]] : []),
       ];
-      $("bom-rows").innerHTML = bomRows.map(([sku, desc, qty, vendor]) => `<tr><td>${sku}</td><td>${desc}</td><td class="num">${qty}</td><td>${vendor}</td></tr>`).join("");
+      const CATEGORY_RE = {
+        enclosure: /enclos|box|cabinet/i,
+        disconnect: /disconnect|breaker|switch/i,
+        psu: /power supply|psu|24\s*v/i,
+        plc: /plc|controller|processor/i,
+        hmi: /hmi|touchscreen|display|panelview/i,
+        terminals: /terminal|wire|label/i,
+        vfd: /vfd|drive|inverter/i,
+      };
+      const keys = ["enclosure", "disconnect", "psu", "plc", "hmi", "terminals", ...(e.vfds ? ["vfd"] : [])];
+      let catalog = null;
+      try { catalog = JSON.parse(localStorage.getItem("pinteq.catalog") || "null"); } catch (_) {}
+      const finalRows = bomRows.map(([sku, desc, qty, vendor], i) => {
+        if (!catalog || !catalog.rows) return [sku, desc, qty, vendor];
+        const hit = catalog.rows.find((r) => CATEGORY_RE[keys[i]].test(r.category || "") || CATEGORY_RE[keys[i]].test(r.description || ""));
+        return hit ? [hit.sku, hit.description || desc, qty, hit.vendor || "—"] : [sku, desc, qty, vendor];
+      });
+      $("bom-rows").innerHTML = finalRows.map(([sku, desc, qty, vendor]) => `<tr><td>${sku}</td><td>${desc}</td><td class="num">${qty}</td><td>${vendor}</td></tr>`).join("");
+      $("bom-source").textContent = catalog && catalog.rows && catalog.rows.length
+        ? `BOM from your imported catalog (${catalog.rows.length} parts).`
+        : "Part numbers are representative of the configured panel; the final BOM is confirmed at order.";
       $("ov-project").textContent = state.project || "—";
       $("ov-system").textContent = PRODUCT_LABEL[state.product] || "Control panel";
       $("ov-app").textContent = INDUSTRY_LABEL[state.industry] || "Industrial";

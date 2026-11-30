@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catalog import — Pinteq</title>
+  <meta name="description" content="Bring your price file: map the columns once, import the catalog, and the quotation's BOM uses your parts." />
+  <meta name="theme-color" content="#F6EFDD" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F3A3D'/%3E%3Cpath d='M20 46V18h14a10 10 0 0 1 0 20h-6v8z' fill='%23E64223'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #F6EFDD; --paper: #FBF6EA; --ink: #20282B; --slate: #2F3A3D;
+      --red: #E64223; --green: #3FA34D; --line: rgba(47,58,61,0.18);
+      --sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+      --slab: "Bitter", Georgia, serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--cream); color: var(--slate); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.35; background-image: linear-gradient(rgba(47,58,61,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(47,58,61,0.045) 1px, transparent 1px); background-size: 44px 44px; }
+    main, header, footer { position: relative; z-index: 1; }
+    a { color: inherit; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 26px; border-bottom: 3px solid var(--red); background: rgba(246,239,221,0.92); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20; flex-wrap: wrap; }
+    .brand { font-family: var(--mono); letter-spacing: 0.26em; font-size: 0.8rem; text-decoration: none; color: var(--ink); }
+    .brand span { color: var(--red); }
+    .nav { display: flex; gap: 18px; align-items: center; }
+    .nav a { font-size: 0.8rem; color: rgba(47,58,61,0.65); text-decoration: none; }
+    .nav a:hover, .nav a.on { color: var(--ink); }
+    .wrap { width: 100%; max-width: 980px; margin: 0 auto; padding: 0 26px 70px; }
+    .hero { padding: 42px 0 16px; }
+    .eyebrow { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--red); margin: 0 0 14px; }
+    h1 { font-family: var(--slab); font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -0.03em; font-weight: 700; margin: 0 0 12px; max-width: 22ch; color: var(--ink); }
+    .lede { color: rgba(47,58,61,0.72); font-size: 0.98rem; line-height: 1.6; max-width: 64ch; margin: 0; }
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 22px; margin-top: 18px; }
+    .group { border-top: 1px solid var(--line); padding: 14px 0 4px; }
+    .group:first-of-type { border-top: 0; padding-top: 0; }
+    .group .label { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(47,58,61,0.55); margin-bottom: 8px; }
+    .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .field { margin-top: 9px; }
+    .field label { display: block; font-size: 0.7rem; color: rgba(47,58,61,0.6); margin-bottom: 4px; }
+    .field input, .field select { width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; color: var(--ink); padding: 8px 9px; font: inherit; font-size: 0.82rem; }
+    .field input[type=file] { padding: 7px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 4px; border: 1px solid transparent; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-ghost { border-color: var(--line); color: var(--slate); background: transparent; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+    .status { font-family: var(--mono); font-size: 0.66rem; color: #2c6b36; min-height: 1em; }
+    .warn { color: #a12d15; font-family: var(--mono); font-size: 0.66rem; }
+    table.preview { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.76rem; }
+    table.preview th { text-align: left; font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(47,58,61,0.5); font-weight: 500; padding: 0 6px 6px 0; border-bottom: 1px solid var(--line); }
+    table.preview td { padding: 6px 6px 6px 0; border-bottom: 1px solid rgba(47,58,61,0.08); }
+    table.preview td.num { font-family: var(--mono); }
+    .note { border-left: 3px solid var(--red); background: rgba(230,66,35,0.06); padding: 11px 13px; font-size: 0.84rem; line-height: 1.55; color: rgba(47,58,61,0.8); margin-top: 14px; }
+    .note b { color: var(--ink); }
+    .catalog-card { display: flex; justify-content: space-between; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .catalog-card .big { font-family: var(--mono); font-size: 1.5rem; color: var(--ink); }
+    footer { border-top: 1px solid var(--line); padding: 22px 0 40px; }
+    .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em; color: rgba(47,58,61,0.5); text-transform: uppercase; }
+    @media (max-width: 800px) { .row { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="index.html">PINTEQ<span>.</span></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="panel.html">Panel</a>
+      <a href="documents.html">Documents</a>
+      <a href="settings.html">Settings</a>
+      <a href="catalog-import.html" class="on">Catalog</a>
+    </nav>
+    <a class="btn btn-red" href="quote-document.html">Preview the quote</a>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Catalog import</p>
+      <h1>Bring the price file you already have.</h1>
+      <p class="lede">
+        Map the columns once. The quotation's BOM then uses your SKUs, descriptions, and vendors —
+        not representative numbers.
+      </p>
+    </section>
+
+    <div class="panel">
+      <div class="group">
+        <div class="label">01 · The file</div>
+        <div class="field"><label for="file">CSV price file</label><input id="file" type="file" accept=".csv,text/csv" /></div>
+        <div class="actions">
+          <button class="btn btn-ghost" id="sample">Load the sample file</button>
+          <button class="btn btn-ghost" id="download">Download the sample CSV</button>
+          <span class="status" id="status"></span>
+        </div>
+      </div>
+
+      <div class="group" id="map-group" hidden>
+        <div class="label">02 · Map the columns</div>
+        <div class="row">
+          <div class="field"><label for="map-sku">SKU</label><select id="map-sku" data-key="sku"></select></div>
+          <div class="field"><label for="map-description">Description</label><select id="map-description" data-key="description"></select></div>
+          <div class="field"><label for="map-cost">Unit cost</label><select id="map-cost" data-key="cost"></select></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="map-vendor">Vendor</label><select id="map-vendor" data-key="vendor"></select></div>
+          <div class="field"><label for="map-category">Category</label><select id="map-category" data-key="category"></select></div>
+          <div class="field"><label for="map-uom">UOM</label><select id="map-uom" data-key="uom"></select></div>
+        </div>
+        <p class="warn" id="map-warn" hidden></p>
+      </div>
+
+      <div class="group" id="preview-group" hidden>
+        <div class="label">03 · Preview</div>
+        <table class="preview">
+          <thead><tr><th>SKU</th><th>Description</th><th>Cost</th><th>Vendor</th><th>Category</th></tr></thead>
+          <tbody id="preview-rows"></tbody>
+        </table>
+        <div class="actions">
+          <button class="btn btn-red" id="import">Import the catalog</button>
+          <span class="status" id="import-status"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="label" style="font-family:var(--mono);font-size:0.58rem;letter-spacing:0.14em;text-transform:uppercase;color:rgba(47,58,61,0.55);margin-bottom:8px">Current catalog</div>
+      <div class="catalog-card" id="catalog-card">
+        <div>
+          <div class="big" id="catalog-count">No catalog</div>
+          <div class="status" id="catalog-meta">Import a file to populate the BOM.</div>
+        </div>
+        <button class="btn btn-ghost" id="clear" hidden>Clear the catalog</button>
+      </div>
+      <div class="note">
+        <b>What the import does.</b> The BOM appendix in the quotation matches the configured panel's
+        components to your catalog by category and description. The quotation price stays the
+        planning estimate; the parts become real.
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span>© 2026 Pinteq LLC</span>
+      <span>Quoting systems for industrial manufacturers</span>
+      <a href="mailto:matthew@pinteq.co">matthew@pinteq.co</a>
+    </div>
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const KEY = "pinteq.catalog";
+    const ALIASES = {
+      sku: /sku|part\s*(number|#)|mpn|item\s*(number|#)/i,
+      description: /desc|description|item description/i,
+      cost: /cost|price|unit cost|unit price/i,
+      vendor: /vendor|supplier|manufacturer|mfr/i,
+      category: /category|type|group/i,
+      uom: /uom|unit|units/i,
+    };
+    const SAMPLE = `SKU,Description,Category,Vendor,Cost,UOM
+ENC-4X-M,"NEMA 4X stainless enclosure, 48x36",Enclosure,Panel fab,1618,EA
+DISC-200A,"200 A non-fused disconnect, 3-pole",Disconnect,Northline,232,EA
+PSU-24-10,"24 VDC 10 A power supply",Power supply,Keystone,205,EA
+PLC-AB-5380,"Allen-Bradley PLC, 34 I/O",PLC,Lakeshore,1500,EA
+HMI-10,"10 in color HMI",HMI,Lakeshore,850,EA
+TERM-KIT,"Terminals, wire, labels",Terminals,Pacific,349,LOT
+VFD-5-480,"5 hp VFD, 480 V 3-phase",VFD,Northline,1120,EA`;
+
+    let headers = [];
+    let data = [];
+    let mapping = {};
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], field = "", quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (quoted) {
+          if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+          else if (c === '"') quoted = false;
+          else field += c;
+        } else if (c === '"') quoted = true;
+        else if (c === ",") { row.push(field); field = ""; }
+        else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+        else if (c !== "\r") field += c;
+      }
+      if (field || row.length) { row.push(field); rows.push(row); }
+      return rows.filter((r) => r.some((c) => c.trim()));
+    }
+
+    function detect() {
+      const map = {};
+      for (const [key, re] of Object.entries(ALIASES)) {
+        const i = headers.findIndex((h) => re.test(h));
+        if (i >= 0) map[key] = i;
+      }
+      return map;
+    }
+
+    function options(selected) {
+      return `<option value="">—</option>` + headers.map((h, i) => `<option value="${i}" ${Number(selected) === i ? "selected" : ""}>${h}</option>`).join("");
+    }
+
+    function renderMapping() {
+      $("map-group").hidden = !headers.length;
+      document.querySelectorAll("[data-key]").forEach((el) => {
+        el.innerHTML = options(mapping[el.dataset.key]);
+        el.onchange = () => {
+          mapping[el.dataset.key] = el.value === "" ? undefined : Number(el.value);
+          renderPreview();
+        };
+      });
+    }
+
+    function renderPreview() {
+      const sku = mapping.sku;
+      const cost = mapping.cost;
+      const ok = sku !== undefined && cost !== undefined;
+      $("preview-group").hidden = !headers.length;
+      $("map-warn").hidden = ok;
+      $("map-warn").textContent = ok ? "" : "Map the SKU and unit cost columns to import.";
+      const rows = data.map((r) => ({
+        sku: sku !== undefined ? (r[sku] || "").trim() : "",
+        description: mapping.description !== undefined ? (r[mapping.description] || "").trim() : "",
+        cost: cost !== undefined ? Number(String(r[cost] || "").replace(/[^0-9.-]/g, "")) || 0 : 0,
+        vendor: mapping.vendor !== undefined ? (r[mapping.vendor] || "").trim() : "",
+        category: mapping.category !== undefined ? (r[mapping.category] || "").trim() : "",
+      })).filter((r) => r.sku);
+      const valid = rows.filter((r) => r.sku && r.cost > 0).length;
+      $("import").disabled = !ok || !valid;
+      $("import").textContent = `Import ${valid} row${valid === 1 ? "" : "s"}`;
+      $("preview-rows").innerHTML = rows.slice(0, 6).map((r) => `<tr><td>${r.sku}</td><td>${r.description}</td><td class="num">${r.cost ? "$" + r.cost.toLocaleString() : "—"}</td><td>${r.vendor || "—"}</td><td>${r.category || "—"}</td></tr>`).join("");
+      if (!ok) $("status").textContent = "";
+    }
+
+    function loadText(text, name) {
+      const rows = parseCsv(text);
+      if (rows.length < 2) { $("status").textContent = "That file has no data rows."; return; }
+      headers = rows[0].map((h) => h.trim());
+      data = rows.slice(1);
+      mapping = detect();
+      renderMapping();
+      renderPreview();
+      $("status").textContent = `${name}: ${data.length} rows, ${headers.length} columns.`;
+    }
+
+    $("file").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => loadText(String(reader.result || ""), file.name);
+      reader.readAsText(file);
+    });
+
+    $("sample").addEventListener("click", () => loadText(SAMPLE, "sample.csv"));
+
+    $("download").addEventListener("click", () => {
+      const blob = new Blob([SAMPLE], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pinteq-catalog-sample.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    $("import").addEventListener("click", () => {
+      const rows = data.map((r) => ({
+        sku: mapping.sku !== undefined ? (r[mapping.sku] || "").trim() : "",
+        description: mapping.description !== undefined ? (r[mapping.description] || "").trim() : "",
+        cost: mapping.cost !== undefined ? Number(String(r[mapping.cost] || "").replace(/[^0-9.-]/g, "")) || 0 : 0,
+        vendor: mapping.vendor !== undefined ? (r[mapping.vendor] || "").trim() : "",
+        category: mapping.category !== undefined ? (r[mapping.category] || "").trim() : "",
+        uom: mapping.uom !== undefined ? (r[mapping.uom] || "").trim() : "",
+      })).filter((r) => r.sku && r.cost > 0);
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ rows, importedAt: new Date().toISOString(), source: "csv" }));
+        $("import-status").textContent = `Imported ${rows.length} rows. The quotation BOM will use them.`;
+        renderCatalog();
+      } catch (_) {
+        $("import-status").textContent = "Could not save the catalog in this browser.";
+      }
+    });
+
+    function renderCatalog() {
+      let cat = null;
+      try { cat = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) {}
+      if (cat && cat.rows && cat.rows.length) {
+        $("catalog-count").textContent = `${cat.rows.length} parts`;
+        const when = cat.importedAt ? new Date(cat.importedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+        $("catalog-meta").textContent = `Imported ${when}. The quotation BOM matches by category and description.`;
+        $("clear").hidden = false;
+      } else {
+        $("catalog-count").textContent = "No catalog";
+        $("catalog-meta").textContent = "Import a file to populate the BOM.";
+        $("clear").hidden = true;
+      }
+    }
+
+    $("clear").addEventListener("click", () => {
+      try { localStorage.removeItem(KEY); } catch (_) {}
+      renderCatalog();
+      $("status").textContent = "Catalog cleared. The BOM falls back to representative parts.";
+    });
+
+    renderCatalog();
+  </script>
+</body>
+</html>
