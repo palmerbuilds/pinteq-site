@@ -34,6 +34,15 @@
     .meta { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; margin-top: 14px; }
     .meta div span { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
     .meta div b { font-weight: 500; font-size: 12px; }
+    .overview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; border-bottom: 1px solid var(--line); padding: 10px 0; }
+    .overview div span { display: block; font-family: var(--mono); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .overview div b { font-weight: 500; font-size: 11px; }
+    .options { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .options h4 { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); margin: 0 0 6px; }
+    .options-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 10.5px; line-height: 1.5; }
+    .options-grid b { display: block; font-size: 11px; color: var(--ink); }
+    .options-grid span { color: var(--muted); }
+    .thanks { margin-top: 16px; font-size: 10.5px; color: var(--muted); }
     table.items { width: 100%; border-collapse: collapse; margin-top: 16px; }
     table.items th { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 500; text-align: left; border-bottom: 1px solid var(--ink); padding: 6px 6px; }
     table.items th.num, table.items td.num { text-align: right; }
@@ -91,8 +100,9 @@
       <div class="party">
         <div class="label">Customer</div>
         <b id="cust-name">Acme Foods</b><br />
+        <span id="cust-contact">Jordan Lee</span><br />
         <span id="cust-addr">100 Example Ave<br />Kalamazoo, MI 49004</span><br />
-        <span id="cust-email">buyer@acmefoods.example</span>
+        <span id="cust-email">buyer@acmefoods.example</span> · <span id="cust-phone">(269) 555-0142</span>
       </div>
       <div class="party right">
         <div class="label">From</div>
@@ -108,24 +118,28 @@
       <div><span>Valid for</span><b id="q-valid">30 days</b></div>
     </div>
 
+    <div class="overview">
+      <div><span>Project</span><b id="ov-project">Line 4 retrofit</b></div>
+      <div><span>System</span><b id="ov-system">Control panel</b></div>
+      <div><span>Application</span><b id="ov-app">Food &amp; Beverage</b></div>
+      <div><span>Scope</span><b id="ov-scope">Design &amp; supply</b></div>
+    </div>
+
     <table class="items">
       <thead>
         <tr><th>Item</th><th>Qty</th><th>Description</th><th class="num">Net price</th><th class="num">Total</th></tr>
       </thead>
-      <tbody>
-        <tr>
-          <td>A</td>
-          <td>1</td>
-          <td>
-            <div class="line-title" id="line-title">Line 4 control panel</div>
-            <div class="line-sub" id="line-sub"></div>
-            <div class="scope" id="scope"></div>
-          </td>
-          <td class="num" id="line-net"></td>
-          <td class="num" id="line-total"></td>
-        </tr>
-      </tbody>
+      <tbody id="items"></tbody>
     </table>
+
+    <div class="options">
+      <h4>Optional services &amp; additions</h4>
+      <div class="options-grid">
+        <div><b>Installation &amp; commissioning</b><span>Field installation, wiring, startup, and operator training — quote upon request.</span></div>
+        <div><b>Extended support</b><span>Remote monitoring, annual maintenance, and extended warranty — quote upon request.</span></div>
+        <div><b>Additional components</b><span>Spare-parts kit, I/O expansion, and custom software — quote upon request.</span></div>
+      </div>
+    </div>
 
     <div class="totals">
       <div><span>Subtotal</span><b id="subtotal">—</b></div>
@@ -145,10 +159,14 @@
             <b>Delivery:</b> 8–10 weeks ARO.<br />
             <b>Freight:</b> included within the continental US; outside quoted separately.<br />
             <b>Sales tax:</b> applicable unless an exemption certificate is provided.<br />
-            <b>FOB:</b> Michigan.
+            <b>FOB:</b> Michigan.<br />
+            <b>Expedite:</b> additional cost; request a quote.<br />
+            <b>Change orders:</b> quoted before work begins.<br />
+            <b>Storage:</b> 2% per month after 30 days.<br />
+            <b>Late payment:</b> 1.5% per month.
           </p>
           <h4>Changes</h4>
-          <p>Change orders are quoted before work begins. The quote is based on the configuration above; final pricing is subject to part confirmation and review.</p>
+          <p>The quote is based on the configuration above; final pricing is subject to part confirmation and review.</p>
         </div>
         <div>
           <h4>Warranty</h4>
@@ -182,6 +200,8 @@
       </div>
     </section>
 
+    <p class="thanks">Thank you for considering Pinteq for your project. Questions? matthew@pinteq.co.</p>
+
     <footer class="doc-foot">
       <span>Pinteq LLC · Quotation <span id="foot-no">CQ-2601-104</span></span>
       <span>matthew@pinteq.co</span>
@@ -193,7 +213,8 @@
     const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
     const today = new Date();
     const DEFAULT = {
-      customer: "Acme Foods", project: "Line 4 retrofit",
+      customer: "Acme Foods", contact: "Jordan Lee", phone: "(269) 555-0142",
+      project: "Line 4 retrofit", industry: "food", product: "panel", scope: "design",
       volt: "480 V", phase: "3", disconnect: "200", nema: "4X", size: "medium",
       plc: "Allen-Bradley", hmi: '10"', di: 16, do: 12, ai: 4, ao: 2, vfds: 2, hp: "5 hp",
       rateEng: 60, rateProd: 35, rateProg: 85, rateTest: 85,
@@ -208,6 +229,9 @@
     const DISCONNECT_PRICE = { "100": 145, "200": 232, "400": 420, "600": 680 };
     const HMI_PRICE = { '7"': 612, '10"': 850, '15"': 1400 };
     const PLC_FACTOR = { "Allen-Bradley": 1.25, "IDEC": 1, "Open": 0.85 };
+    const INDUSTRY_LABEL = { food: "Food & Beverage", mfg: "Manufacturing", water: "Water / Wastewater", pharma: "Pharma" };
+    const PRODUCT_LABEL = { panel: "Control panel", skid: "Skid", retrofit: "Retrofit" };
+    const SCOPE_LABEL = { design: "Design & supply", supply: "Supply only", install: "Supply & install" };
 
     function estimate() {
       const s = state;
@@ -245,7 +269,7 @@
       const net = sell - discount;
       const tax = net * (s.tax / 100);
       const total = net + tax;
-      return { io, di, dout, ai, ao, vfds, sell, discount, net, tax, total, hours };
+      return { io, di, dout, ai, ao, vfds, material, drives, labor, overheadCost, freight, cost, sell, discount, net, tax, total, hours };
     }
 
     function scopeHtml(e) {
@@ -272,12 +296,25 @@
       $("q-date").textContent = today.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
       $("q-valid").textContent = `${state.validity} days (to ${valid})`;
       $("term-valid").textContent = state.validity;
-      $("line-title").textContent = state.project || "Control panel";
-      $("line-sub").textContent = `NEMA ${state.nema} · ${state.volt} · ${state.phase}-phase · ${e.io} I/O · ${e.vfds} drive${e.vfds === 1 ? "" : "s"}`;
-      $("scope").innerHTML = scopeHtml(e);
-
-      $("line-net").textContent = money(e.sell);
-      $("line-total").textContent = money(e.net);
+      const costRemainder = Math.max(e.cost - e.freight, 1);
+      const sellRemainder = e.sell - e.freight;
+      const equipment = ((e.material - e.drives) / costRemainder) * sellRemainder;
+      const drivesShare = (e.drives / costRemainder) * sellRemainder;
+      const engShare = ((e.labor + e.overheadCost) / costRemainder) * sellRemainder;
+      const freightShare = e.freight;
+      const rows = [
+        { id: "A", qty: 1, title: `${state.project || "Control panel"} — control panel`, sub: `NEMA ${state.nema} · ${state.volt} · ${state.phase}-phase · ${e.io} I/O`, net: equipment, total: equipment, scope: true },
+        ...(e.vfds ? [{ id: "B", qty: e.vfds, title: `VFD assembly — ${state.hp}`, sub: `${state.volt}, ${state.phase}-phase · speed control and motor feedback`, net: drivesShare / e.vfds, total: drivesShare }] : []),
+        { id: "C", qty: 1, title: "Engineering, assembly & test", sub: "Design, build, programming, and factory acceptance test", net: engShare, total: engShare },
+        { id: "D", qty: 1, title: "Freight", sub: "Continental US", net: freightShare, total: freightShare },
+      ];
+      $("items").innerHTML = rows.map((r) => `<tr><td>${r.id}</td><td>${r.qty}</td><td><div class="line-title">${r.title}</div><div class="line-sub">${r.sub}</div>${r.scope ? `<div class="scope">${scopeHtml(e)}</div>` : ""}</td><td class="num">${money(r.net)}</td><td class="num">${money(r.total)}</td></tr>`).join("");
+      $("ov-project").textContent = state.project || "—";
+      $("ov-system").textContent = PRODUCT_LABEL[state.product] || "Control panel";
+      $("ov-app").textContent = INDUSTRY_LABEL[state.industry] || "Industrial";
+      $("ov-scope").textContent = SCOPE_LABEL[state.scope] || "Design & supply";
+      $("cust-contact").textContent = state.contact || "—";
+      $("cust-phone").textContent = state.phone || "";
       $("subtotal").textContent = money(e.sell);
       $("discount-row").hidden = !e.discount;
       $("discount").textContent = `− ${money(e.discount)}`;
