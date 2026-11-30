@@ -111,11 +111,18 @@
     try { list = JSON.parse(localStorage.getItem("pinteq.quotes") || "[]"); } catch (_) { list = []; }
 
     function openHref(r) {
-      try {
-        return `quote-document.html#s=${encodeURIComponent(btoa(JSON.stringify(r.state)))}`;
-      } catch (_) {
-        return "quote-document.html";
+      if (r.doc) {
+        try {
+          const bytes = new TextEncoder().encode(JSON.stringify(r.doc));
+          let bin = "";
+          bytes.forEach((b) => { bin += String.fromCharCode(b); });
+          return `quote-document.html?d=${encodeURIComponent(btoa(bin))}`;
+        } catch (_) {}
       }
+      if (r.state) {
+        try { return `quote-document.html#s=${encodeURIComponent(btoa(JSON.stringify(r.state)))}`; } catch (_) {}
+      }
+      return "quote-document.html";
     }
 
     function render() {

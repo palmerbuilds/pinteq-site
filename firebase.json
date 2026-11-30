@@ -17,11 +17,21 @@
       "headers": [
         {
           "source": "assets/**",
-          "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=86400"
+            }
+          ]
         },
         {
           "source": "**/*.@(html|css|js)",
-          "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
         }
       ]
     },
@@ -42,13 +52,27 @@
       "headers": [
         {
           "source": "assets/**",
-          "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=86400"
+            }
+          ]
         },
         {
           "source": "**/*.@(html|css|js)",
-          "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
         }
       ]
     }
-  ]
+  ],
+  "firestore": {
+    "rules": "firestore.rules",
+    "database": "default"
+  }
 }

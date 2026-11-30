@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Customer quotations are immutable, shareable by unguessable id.
+    match /quotes/{quoteId} {
+      allow read: if true;
+      allow create: if request.resource.data.schema == 1
+        && request.resource.data.doc is map
+        && request.resource.data.doc.rows is list
+        && request.resource.data.doc.shop is map
+        && request.resource.data.doc.totals is map;
+      allow update, delete: if false;
+    }
+    // Closed by default until shop auth lands.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

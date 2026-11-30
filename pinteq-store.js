@@ -1,0 +1,21 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app, "default");
+
+// A quote is written once and never updated. Its Firestore id is the share id.
+export async function saveQuote(docData) {
+  const ref = await addDoc(collection(db, "quotes"), {
+    schema: 1,
+    doc: docData,
+    createdAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function loadQuote(id) {
+  const snap = await getDoc(doc(db, "quotes", id));
+  return snap.exists() ? snap.data().doc : null;
+}

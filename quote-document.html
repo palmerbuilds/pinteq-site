@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Quotation — Pinteq</title>
   <meta name="description" content="A customer-ready quotation for a configured control panel." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -100,6 +101,21 @@
     .sign-lines { display: grid; grid-template-columns: 2fr 1fr; gap: 26px; }
     .sign-lines div { border-top: 1px solid var(--ink); padding-top: 4px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
     .doc-foot { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); margin-top: 24px; padding-top: 8px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .share-bar { display: flex; gap: 8px; align-items: center; padding: 8px 18px; background: #2f3a3d; color: #fff; font-family: var(--mono); font-size: 10px; }
+    .share-bar input { flex: 1; min-width: 0; padding: 6px 8px; border: 0; border-radius: 3px; font: inherit; font-size: 10px; color: #171717; }
+    .share-bar button { background: var(--red); color: #fff; border: 0; padding: 6px 10px; border-radius: 3px; font: inherit; cursor: pointer; }
+    .doc-status { max-width: 8.5in; margin: 0 auto; padding: 8px 0 0; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    @media (max-width: 720px) {
+      .toolbar { flex-wrap: wrap; gap: 6px; }
+      .doc { width: 100%; padding: 20px 14px; }
+      .parties, .meta, .overview { grid-template-columns: 1fr; }
+      .party.right { text-align: left; }
+      .terms-grid { grid-template-columns: 1fr; }
+      .totals { width: 100%; }
+      .sign-lines { grid-template-columns: 1fr; }
+      table.items { display: block; overflow-x: auto; }
+      .doc-foot { flex-direction: column; gap: 4px; }
+    }
     @page { size: letter; margin: 0.55in 0.6in; }
     @media print {
       body { background: #fff; }
@@ -121,11 +137,19 @@
       <a href="quote-history.html">History</a>
     </div>
     <div style="display:flex;gap:8px;align-items:center">
+      <button id="share" class="ghost">Create share link</button>
       <button id="save-rev" class="ghost">Save revision</button>
       <button id="toggle-custom" class="ghost">Highlight fields</button>
       <button id="print">Print / Save PDF</button>
     </div>
   </div>
+
+  <div class="share-bar no-print" id="share-bar" hidden>
+    <span>Share link</span>
+    <input id="share-url" readonly />
+    <button id="copy-share">Copy</button>
+  </div>
+  <div class="doc-status no-print" id="doc-status" hidden></div>
 
   <article class="doc">
     <header class="doc-head">
@@ -185,7 +209,7 @@
       </div>
     </div>
 
-    <div class="modules no-print" data-custom="Modules">
+    <div class="modules no-print" id="modules-block" data-custom="Modules">
       <h4>Add modules</h4>
       <label class="module-row"><input type="checkbox" data-module="install" /> <span>Installation &amp; commissioning<small>Field installation, wiring, startup, operator training</small></span><b>$2,500</b></label>
       <label class="module-row"><input type="checkbox" data-module="support" /> <span>Technical support — first year<small>Phone and remote support</small></span><b>$1,200</b></label>
@@ -297,14 +321,14 @@
     </footer>
   </article>
 
-  <script>
+  <script type="module">
     const $ = (id) => document.getElementById(id);
-    const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
+    const money = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("en-US");
+    const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const today = new Date();
     const SHOP_KEY = "pinteq.shop";
     const SHOP_DEFAULT = { logo: "", name: "Pinteq LLC", addr: "Michigan", phone: "", email: "matthew@pinteq.co", payment: "50% ARO; 50% prior to delivery", delivery: "8–10 weeks ARO", fob: "Michigan", warranty: "One year on parts and workmanship. Excludes misuse, site wiring, consumables, and damage outside the panel." };
     const shop = (() => { try { return { ...SHOP_DEFAULT, ...JSON.parse(localStorage.getItem(SHOP_KEY) || "{}") }; } catch (_) { return { ...SHOP_DEFAULT }; } })();
-    const escShop = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const LOGO_PATTERN = /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=\s]+$/i;
     const DEFAULT = {
       customer: "Acme Foods", contact: "Jordan Lee", phone: "(269) 555-0142",
@@ -322,6 +346,7 @@
       warranty: { label: "Extended warranty — year 3", sub: "Adds a third year of parts and labor", price: 900 },
     };
     let state = { ...DEFAULT };
+    let currentDoc = null;
 
     const SIZE_FACTOR = { small: 1, medium: 1.6, large: 2.4 };
     const VOLT_FACTOR = { "480 V": 1, "240 V": 1.08, "208 V": 1.12 };
@@ -339,6 +364,10 @@
       terminals: /terminal|wire|label/i,
       vfd: /vfd|drive|inverter/i,
     };
+    const INDUSTRY_LABEL = { food: "Food & Beverage", mfg: "Manufacturing", water: "Water / Wastewater", pharma: "Pharma" };
+    const PRODUCT_LABEL = { panel: "Control panel", skid: "Skid", retrofit: "Retrofit" };
+    const SCOPE_LABEL = { design: "Design & supply", supply: "Supply only", install: "Supply & install" };
+
     function loadCatalog() {
       try { return JSON.parse(localStorage.getItem("pinteq.catalog") || "null"); } catch (_) { return null; }
     }
@@ -348,10 +377,6 @@
       const hit = catalog.rows.find((r) => re.test(r.category || "") || re.test(r.description || ""));
       return hit && Number.isFinite(Number(hit.cost)) ? Number(hit.cost) : null;
     }
-
-    const INDUSTRY_LABEL = { food: "Food & Beverage", mfg: "Manufacturing", water: "Water / Wastewater", pharma: "Pharma" };
-    const PRODUCT_LABEL = { panel: "Control panel", skid: "Skid", retrofit: "Retrofit" };
-    const SCOPE_LABEL = { design: "Design & supply", supply: "Supply only", install: "Supply & install" };
 
     function estimate() {
       const s = state;
@@ -386,15 +411,11 @@
       const freight = 180;
       const cost = material + labor + overheadCost + freight;
       const sell = cost / (1 - s.margin / 100);
-      const discount = sell * (s.discount / 100);
-      const net = sell - discount;
-      const tax = net * (s.tax / 100);
-      const total = net + tax;
-      return { io, di, dout, ai, ao, vfds, material, drives, labor, overheadCost, freight, cost, sell, discount, net, tax, total, hours };
+      return { io, di, dout, ai, ao, vfds, material, drives, labor, overheadCost, freight, cost, sell, hours };
     }
 
-    function scopeHtml(e) {
-      const sections = [
+    function buildScope(e) {
+      return [
         ["Electrical", [`${state.volt}, ${state.phase}-phase, 60 Hz`, `${state.disconnect} A main disconnect`, "24 VDC control voltage", "Surge protection and terminal blocks"]],
         ["Enclosure", [`NEMA ${state.nema} ${state.size} enclosure`, state.nema === "4X" ? "Stainless finish" : "Powder-coat finish", "Wireway, labeling, and nameplate"]],
         ["Control", [`${state.plc} PLC`, `${state.hmi} in color HMI`, `${e.io} I/O (${e.di} DI / ${e.dout} DO / ${e.ai} AI / ${e.ao} AO)`, "Ethernet communication"]],
@@ -404,53 +425,40 @@
         ["Included services", ["Engineering and design", "Assembly and wiring", "Factory acceptance test"]],
         ["Not included", ["Installation and site wiring", "Utilities and permits", "Freight outside the continental US", "Sales tax"]],
       ];
-      return sections.map(([h, items]) => `<h4>${h}</h4><ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>`).join("");
     }
 
-    function render() {
+    function buildDoc() {
       const e = estimate();
+      const catalog = loadCatalog();
       const valid = new Date(today.getTime() + state.validity * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-
-      $("cust-name").textContent = state.customer || "Customer";
-      $("q-no").textContent = "CQ-2601-104";
-      $("foot-no").textContent = "CQ-2601-104";
-      $("q-date").textContent = today.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-      $("q-valid").textContent = `${state.validity} days (to ${valid})`;
-      $("term-valid").textContent = state.validity;
       const costRemainder = Math.max(e.cost - e.freight, 1);
       const sellRemainder = e.sell - e.freight;
       const equipment = ((e.material - e.drives) / costRemainder) * sellRemainder;
       const drivesShare = (e.drives / costRemainder) * sellRemainder;
       const engShare = ((e.labor + e.overheadCost) / costRemainder) * sellRemainder;
-      const freightShare = e.freight;
       const moduleRows = Object.entries(state.modules || {})
         .filter(([, on]) => on)
         .map(([key], i) => ({ id: String.fromCharCode(69 + i), qty: 1, title: MODULES[key].label, sub: MODULES[key].sub, net: MODULES[key].price, total: MODULES[key].price }));
+      const scope = buildScope(e).map(([h, items]) => ({ h, items }));
       const rows = [
-        { id: "A", qty: 1, title: `${state.project || "Control panel"} — control panel`, sub: `NEMA ${state.nema} · ${state.volt} · ${state.phase}-phase · ${e.io} I/O`, net: equipment, total: equipment, scope: true },
+        { id: "A", qty: 1, title: `${state.project || "Control panel"} — control panel`, sub: `NEMA ${state.nema} · ${state.volt} · ${state.phase}-phase · ${e.io} I/O`, net: equipment, total: equipment, scope },
         ...(e.vfds ? [{ id: "B", qty: e.vfds, title: `VFD assembly — ${state.hp}`, sub: `${state.volt}, ${state.phase}-phase · speed control and motor feedback`, net: drivesShare / e.vfds, total: drivesShare }] : []),
         { id: "C", qty: 1, title: "Engineering, assembly & test", sub: "Design, build, programming, and factory acceptance test", net: engShare, total: engShare },
-        { id: "D", qty: 1, title: "Freight", sub: "Continental US", net: freightShare, total: freightShare },
+        { id: "D", qty: 1, title: "Freight", sub: "Continental US", net: e.freight, total: e.freight },
         ...moduleRows,
       ];
-      $("items").innerHTML = rows.map((r) => `<tr data-custom="Line item"><td>${r.id}</td><td>${r.qty}</td><td><div class="line-title">${r.title}</div><div class="line-sub">${r.sub}</div>${r.scope ? `<div class="scope">${scopeHtml(e)}</div>` : ""}</td><td class="num">${money(r.net)}</td><td class="num">${money(r.total)}</td></tr>`).join("");
-      const selected = Object.entries(state.modules || {}).filter(([, on]) => on).map(([k]) => MODULES[k]);
-      $("included").hidden = !selected.length;
-      $("included-list").innerHTML = selected.map((m) => `<li><b>${m.label}</b> — ${m.sub}</li>`).join("");
-      $("appendix-modules").hidden = !selected.length;
-      $("appendix-module-list").innerHTML = selected.map((m) => `<li><b>${m.label}</b> — ${m.sub}</li>`).join("");
-      const configRows = [
+      const selected = Object.entries(state.modules || {}).filter(([, on]) => on).map(([k]) => ({ label: MODULES[k].label, sub: MODULES[k].sub }));
+      const config = [
         ["Enclosure", `NEMA ${state.nema} ${state.size}, ${state.nema === "4X" ? "stainless" : "powder-coat"}`],
         ["Service", `${state.volt}, ${state.phase}-phase, 60 Hz, ${state.disconnect} A disconnect`],
         ["Control", `${state.plc} PLC, ${state.hmi} in color HMI`],
         ["I/O", `${e.io} total (${e.di} DI / ${e.dout} DO / ${e.ai} AI / ${e.ao} AO)`],
         ["Drives", e.vfds ? `${e.vfds} × ${state.hp} VFD` : "None"],
         ["Control power", "24 VDC"],
-      ];
-      $("config-rows").innerHTML = configRows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
-      $("io-rows").innerHTML = [["Digital in", e.di], ["Digital out", e.dout], ["Analog in", e.ai], ["Analog out", e.ao], ["Total", e.io]].map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join("");
+      ].map(([k, v]) => ({ k, v }));
+      const io = [["Digital in", e.di], ["Digital out", e.dout], ["Analog in", e.ai], ["Analog out", e.ao], ["Total", e.io]].map(([k, v]) => ({ k, v }));
       const plcSku = state.plc === "Allen-Bradley" ? "PLC-AB-34" : state.plc === "IDEC" ? "PLC-IDEC-34" : "PLC-OPEN-34";
-      const bomRows = [
+      const bomBase = [
         [`ENC-${state.nema}-${state.size.slice(0, 1).toUpperCase()}`, `NEMA ${state.nema} ${state.size} enclosure`, 1, "Panel fab"],
         [`DISC-${state.disconnect}A`, `${state.disconnect} A non-fused disconnect, 3-pole`, 1, "Northline"],
         ["PSU-24-10", "24 VDC 10 A power supply", 1, "Keystone"],
@@ -459,105 +467,179 @@
         ["TERM-KIT", "Terminals, wire, labels", 1, "Pacific"],
         ...(e.vfds ? [[`VFD-${state.hp.replace(" hp", "")}-${state.volt.replace(" V", "")}`, `${state.hp} VFD, ${state.volt} ${state.phase}-phase`, e.vfds, "Northline"]] : []),
       ];
-      const CATEGORY_RE = {
-        enclosure: /enclos|box|cabinet/i,
-        disconnect: /disconnect|breaker|switch/i,
-        psu: /power supply|psu|24\s*v/i,
-        plc: /plc|controller|processor/i,
-        hmi: /hmi|touchscreen|display|panelview/i,
-        terminals: /terminal|wire|label/i,
-        vfd: /vfd|drive|inverter/i,
-      };
       const keys = ["enclosure", "disconnect", "psu", "plc", "hmi", "terminals", ...(e.vfds ? ["vfd"] : [])];
-      let catalog = null;
-      try { catalog = JSON.parse(localStorage.getItem("pinteq.catalog") || "null"); } catch (_) {}
-      const finalRows = bomRows.map(([sku, desc, qty, vendor], i) => {
-        if (!catalog || !catalog.rows) return [sku, desc, qty, vendor];
+      const bom = bomBase.map(([sku, desc, qty, vendor], i) => {
+        if (!catalog || !catalog.rows) return { sku, desc, qty, vendor };
         const hit = catalog.rows.find((r) => CATEGORY_RE[keys[i]].test(r.category || "") || CATEGORY_RE[keys[i]].test(r.description || ""));
-        return hit ? [hit.sku, hit.description || desc, qty, hit.vendor || "—"] : [sku, desc, qty, vendor];
+        return hit ? { sku: hit.sku, desc: hit.description || desc, qty, vendor: hit.vendor || "—" } : { sku, desc, qty, vendor };
       });
-      $("bom-rows").innerHTML = finalRows.map(([sku, desc, qty, vendor]) => `<tr><td>${sku}</td><td>${desc}</td><td class="num">${qty}</td><td>${vendor}</td></tr>`).join("");
-      const catWhen = catalog && catalog.importedAt ? new Date(catalog.importedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
-      $("bom-source").textContent = catalog && catalog.rows && catalog.rows.length
-        ? `BOM from your imported catalog (${catalog.rows.length} parts${catWhen ? ` · ${catWhen}` : ""}).`
-        : "Part numbers are representative of the configured panel; the final BOM is confirmed at order.";
-      let lastQuote = null;
-      try { lastQuote = JSON.parse(localStorage.getItem("pinteq.lastQuote") || "null"); } catch (_) {}
-      if (lastQuote && catalog && catalog.hash && lastQuote.catalogHash !== catalog.hash) {
-        $("catalog-alert").hidden = false;
-        $("catalog-alert").textContent = `The catalog changed since quotation ${lastQuote.quoteNo}. This quotation uses the current catalog.`;
-      } else {
-        $("catalog-alert").hidden = true;
-      }
-      try { localStorage.setItem("pinteq.lastQuote", JSON.stringify({ catalogHash: catalog && catalog.hash ? catalog.hash : null, quoteNo: "CQ-2601-104", at: new Date().toISOString() })); } catch (_) {}
-      $("pricing-note").textContent = catalog && catalog.rows && catalog.rows.length
-        ? "Pricing is based on your imported catalog; the final quote is confirmed after part and design review."
-        : "This quotation is offered under the terms described here. It is a planning estimate based on example catalog pricing; the final quote is confirmed after part and design review.";
-      $("ov-project").textContent = state.project || "—";
-      $("ov-system").textContent = PRODUCT_LABEL[state.product] || "Control panel";
-      $("ov-app").textContent = INDUSTRY_LABEL[state.industry] || "Industrial";
-      $("ov-scope").textContent = SCOPE_LABEL[state.scope] || "Design & supply";
-      $("cust-contact").textContent = state.contact || "—";
-      $("cust-phone").textContent = state.phone || "";
       const moduleTotal = moduleRows.reduce((sum, r) => sum + r.total, 0);
       const subtotal = e.sell + moduleTotal;
       const discount = subtotal * (state.discount / 100);
       const net = subtotal - discount;
       const tax = net * (state.tax / 100);
       const total = net + tax;
-      $("subtotal").textContent = money(subtotal);
-      $("discount-row").hidden = !discount;
-      $("discount").textContent = `− ${money(discount)}`;
-      $("tax-row").hidden = !tax;
-      $("tax").textContent = money(tax);
-      $("total").textContent = money(total);
+      const catWhen = catalog && catalog.importedAt ? new Date(catalog.importedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+      const logo = LOGO_PATTERN.test(shop.logo || "") ? shop.logo : "";
+      return {
+        schema: 1,
+        quoteNo: "CQ-2601-104",
+        date: today.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        createdAt: new Date().toISOString(),
+        validDays: state.validity,
+        validText: `${state.validity} days (to ${valid})`,
+        customer: {
+          name: state.customer || "Customer",
+          contact: state.contact || "",
+          addr: state.customerAddr || "100 Example Ave\nKalamazoo, MI 49004",
+          email: state.customerEmail || "buyer@acmefoods.example",
+          phone: state.phone || "",
+        },
+        shop: { name: shop.name, addr: shop.addr, email: shop.email, logo, payment: shop.payment, delivery: shop.delivery, fob: shop.fob, warranty: shop.warranty },
+        terms: { payment: shop.payment, delivery: shop.delivery, fob: shop.fob, warranty: shop.warranty },
+        overview: {
+          project: state.project || "—",
+          system: PRODUCT_LABEL[state.product] || "Control panel",
+          application: INDUSTRY_LABEL[state.industry] || "Industrial",
+          scope: SCOPE_LABEL[state.scope] || "Design & supply",
+        },
+        rows, modules: selected, config, io, bom,
+        bomSource: catalog && catalog.rows && catalog.rows.length
+          ? `BOM from your imported catalog (${catalog.rows.length} parts${catWhen ? ` · ${catWhen}` : ""}).`
+          : "Part numbers are representative of the configured panel; the final BOM is confirmed at order.",
+        pricingNote: catalog && catalog.rows && catalog.rows.length
+          ? "Pricing is based on your imported catalog; the final quote is confirmed after part and design review."
+          : "This quotation is offered under the terms described here. It is a planning estimate based on example catalog pricing; the final quote is confirmed after part and design review.",
+        catalogHash: catalog && catalog.hash ? catalog.hash : null,
+        catalogParts: catalog && catalog.rows ? catalog.rows.length : 0,
+        totals: { subtotal, discount, net, tax, total },
+      };
     }
 
-    const raw = location.hash.startsWith("#s=") ? location.hash.slice(3) : "";
-    if (raw) {
-      try { state = { ...DEFAULT, ...JSON.parse(atob(decodeURIComponent(raw))) }; } catch (_) {}
+    function renderScope(scope) {
+      return (scope || []).map((s) => {
+        const h = Array.isArray(s) ? s[0] : s.h;
+        const items = Array.isArray(s) ? s[1] : s.items;
+        return `<h4>${esc(h)}</h4><ul>${(items || []).map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
+      }).join("");
     }
-    document.querySelectorAll("[data-module]").forEach((el) => {
-      el.checked = !!(state.modules && state.modules[el.dataset.module]);
-      el.addEventListener("change", () => {
-        state.modules = state.modules || {};
-        state.modules[el.dataset.module] = el.checked;
-        render();
-      });
-    });
-    $("toggle-custom").addEventListener("click", () => {
-      document.body.classList.toggle("show-custom");
-      $("toggle-custom").textContent = document.body.classList.contains("show-custom") ? "Hide fields" : "Highlight fields";
-    });
-    const logo = LOGO_PATTERN.test(shop.logo || "") ? shop.logo : "";
-    $("shop-brand").innerHTML = logo
-      ? `<img class="shop-logo" src="${logo}" alt="${escShop(shop.name || "Shop logo")}" />`
-      : `${escShop(shop.name || "Pinteq")}<span>.</span>`;
-    $("shop-name").textContent = shop.name || "Pinteq LLC";
-    $("shop-addr").innerHTML = escShop(shop.addr || "Michigan").replace(/\n/g, "<br>");
-    $("shop-email").textContent = shop.email || "matthew@pinteq.co";
-    $("term-payment").textContent = shop.payment || SHOP_DEFAULT.payment;
-    $("term-delivery").textContent = shop.delivery || SHOP_DEFAULT.delivery;
-    $("term-fob").textContent = shop.fob || SHOP_DEFAULT.fob;
-    $("term-warranty").textContent = shop.warranty || SHOP_DEFAULT.warranty;
-    $("foot-company").textContent = shop.name || "Pinteq LLC";
-    $("foot-email").textContent = shop.email || "matthew@pinteq.co";
+
+    function renderDoc(doc) {
+      const c = doc.customer || {};
+      $("cust-name").textContent = c.name || "Customer";
+      $("cust-contact").textContent = c.contact || "—";
+      $("cust-addr").innerHTML = esc(c.addr || "").replace(/\n/g, "<br>");
+      $("cust-email").textContent = c.email || "";
+      $("cust-phone").textContent = c.phone || "";
+      $("q-no").textContent = doc.quoteNo || "CQ-2601-104";
+      $("foot-no").textContent = doc.quoteNo || "CQ-2601-104";
+      $("q-date").textContent = doc.date || "";
+      $("q-valid").textContent = doc.validText || "";
+      $("term-valid").textContent = doc.validDays || 30;
+      const s = doc.shop || {};
+      $("shop-brand").innerHTML = s.logo
+        ? `<img class="shop-logo" src="${esc(s.logo)}" alt="${esc(s.name || "Shop logo")}" />`
+        : `${esc(s.name || "Pinteq")}<span>.</span>`;
+      $("shop-name").textContent = s.name || "Pinteq LLC";
+      $("shop-addr").innerHTML = esc(s.addr || "").replace(/\n/g, "<br>");
+      $("shop-email").textContent = s.email || "";
+      $("foot-company").textContent = s.name || "Pinteq LLC";
+      $("foot-email").textContent = s.email || "";
+      const t = doc.terms || {};
+      $("term-payment").textContent = t.payment || "";
+      $("term-delivery").textContent = t.delivery || "";
+      $("term-fob").textContent = t.fob || "";
+      $("term-warranty").textContent = t.warranty || "";
+      const o = doc.overview || {};
+      $("ov-project").textContent = o.project || "—";
+      $("ov-system").textContent = o.system || "Control panel";
+      $("ov-app").textContent = o.application || "Industrial";
+      $("ov-scope").textContent = o.scope || "Design & supply";
+      $("items").innerHTML = (doc.rows || []).map((r) => {
+        const scope = r.scope ? `<div class="scope">${renderScope(r.scope)}</div>` : "";
+        return `<tr data-custom="Line item"><td>${esc(r.id)}</td><td>${esc(r.qty)}</td><td><div class="line-title">${esc(r.title)}</div><div class="line-sub">${esc(r.sub)}</div>${scope}</td><td class="num">${money(r.net)}</td><td class="num">${money(r.total)}</td></tr>`;
+      }).join("");
+      const mods = doc.modules || [];
+      $("included").hidden = !mods.length;
+      $("included-list").innerHTML = mods.map((m) => `<li><b>${esc(m.label)}</b> — ${esc(m.sub)}</li>`).join("");
+      $("appendix-modules").hidden = !mods.length;
+      $("appendix-module-list").innerHTML = mods.map((m) => `<li><b>${esc(m.label)}</b> — ${esc(m.sub)}</li>`).join("");
+      $("config-rows").innerHTML = (doc.config || []).map((x) => {
+        const k = Array.isArray(x) ? x[0] : x.k;
+        const v = Array.isArray(x) ? x[1] : x.v;
+        return `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`;
+      }).join("");
+      $("io-rows").innerHTML = (doc.io || []).map((x) => {
+        const k = Array.isArray(x) ? x[0] : x.k;
+        const v = Array.isArray(x) ? x[1] : x.v;
+        return `<tr><td>${esc(k)}</td><td class="num">${esc(v)}</td></tr>`;
+      }).join("");
+      $("bom-rows").innerHTML = (doc.bom || []).map((x) => {
+        const sku = Array.isArray(x) ? x[0] : x.sku;
+        const desc = Array.isArray(x) ? x[1] : x.desc;
+        const qty = Array.isArray(x) ? x[2] : x.qty;
+        const vendor = Array.isArray(x) ? x[3] : x.vendor;
+        return `<tr><td>${esc(sku)}</td><td>${esc(desc)}</td><td class="num">${esc(qty)}</td><td>${esc(vendor)}</td></tr>`;
+      }).join("");
+      $("bom-source").textContent = doc.bomSource || "";
+      $("pricing-note").textContent = doc.pricingNote || "";
+      const tt = doc.totals || {};
+      $("subtotal").textContent = money(tt.subtotal);
+      $("discount-row").hidden = !(tt.discount > 0);
+      $("discount").textContent = `− ${money(tt.discount)}`;
+      $("tax-row").hidden = !(tt.tax > 0);
+      $("tax").textContent = money(tt.tax);
+      $("total").textContent = money(tt.total);
+      document.title = `Quotation ${doc.quoteNo || ""} — ${c.name || "Pinteq"}`;
+    }
+
+    function showShare(url, status) {
+      $("share-bar").hidden = false;
+      $("share-url").value = url;
+      $("doc-status").hidden = false;
+      $("doc-status").textContent = status;
+    }
+
+    function encodeDoc(doc) {
+      const bytes = new TextEncoder().encode(JSON.stringify(doc));
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+    function decodeDoc(b64) {
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function updateCatalogAlert(doc) {
+      let last = null;
+      try { last = JSON.parse(localStorage.getItem("pinteq.lastQuote") || "null"); } catch (_) {}
+      const currentHash = doc.catalogHash;
+      if (last && currentHash && last.catalogHash !== currentHash) {
+        $("catalog-alert").hidden = false;
+        $("catalog-alert").textContent = `The catalog changed since quotation ${last.quoteNo}. This preview uses the current catalog.`;
+      } else {
+        $("catalog-alert").hidden = true;
+      }
+      try { localStorage.setItem("pinteq.lastQuote", JSON.stringify({ catalogHash: currentHash, quoteNo: doc.quoteNo, at: new Date().toISOString() })); } catch (_) {}
+    }
+
     function saveRevision() {
+      const doc = currentDoc || buildDoc();
+      currentDoc = doc;
       try {
         const list = JSON.parse(localStorage.getItem("pinteq.quotes") || "[]");
-        const cat = loadCatalog();
         const record = {
-          quoteNo: "CQ-2601-104",
-          rev: "A",
-          customer: state.customer || "Customer",
-          project: state.project || "Project",
-          total: $("total").textContent,
-          catalogHash: cat && cat.hash ? cat.hash : null,
-          catalogParts: cat && cat.rows ? cat.rows.length : 0,
+          quoteNo: doc.quoteNo, rev: "A",
+          customer: (doc.customer || {}).name || "Customer",
+          project: (doc.overview || {}).project || "Project",
+          total: money((doc.totals || {}).total),
+          catalogHash: doc.catalogHash, catalogParts: doc.catalogParts,
           at: new Date().toISOString(),
-          state,
+          doc,
         };
-        const sig = `${record.quoteNo}|${record.rev}|${record.total}|${record.catalogHash}|${JSON.stringify(record.state)}`;
+        const sig = JSON.stringify(doc);
         if (list.some((r) => r.sig === sig)) {
           $("save-rev").textContent = "Already saved";
         } else {
@@ -571,9 +653,100 @@
         $("save-rev").textContent = "Could not save";
       }
     }
+
+    async function createShare() {
+      const doc = currentDoc || buildDoc();
+      currentDoc = doc;
+      $("share").disabled = true;
+      $("share").textContent = "Saving…";
+      try {
+        const { saveQuote } = await import("./pinteq-store.js");
+        const id = await saveQuote(doc);
+        const url = `${location.origin}${location.pathname}?q=${id}`;
+        history.replaceState(null, "", `?q=${id}`);
+        showShare(url, `Saved quotation · ${doc.date}. This link is the record.`);
+        $("share").hidden = true;
+        $("modules-block").hidden = true;
+      } catch (err) {
+        const b64 = encodeDoc(doc);
+        history.replaceState(null, "", `?d=${encodeURIComponent(b64)}`);
+        showShare(location.href, `Snapshot · ${doc.date}. Self-contained link (no server).`);
+        $("share").hidden = true;
+        $("modules-block").hidden = true;
+      } finally {
+        $("share").disabled = false;
+        $("share").textContent = "Create share link";
+      }
+    }
+
+    $("toggle-custom").addEventListener("click", () => {
+      document.body.classList.toggle("show-custom");
+      $("toggle-custom").textContent = document.body.classList.contains("show-custom") ? "Hide fields" : "Highlight fields";
+    });
+    $("copy-share").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("share-url").value);
+        $("copy-share").textContent = "Copied";
+        setTimeout(() => { $("copy-share").textContent = "Copy"; }, 1400);
+      } catch (_) {
+        $("share-url").select();
+        document.execCommand("copy");
+      }
+    });
     $("save-rev").addEventListener("click", saveRevision);
     $("print").addEventListener("click", () => { saveRevision(); window.print(); });
-    render();
+    $("share").addEventListener("click", createShare);
+
+    const params = new URLSearchParams(location.search);
+    const q = params.get("q");
+    const d = params.get("d");
+
+    if (q) {
+      try {
+        const { loadQuote } = await import("./pinteq-store.js");
+        const doc = await loadQuote(q);
+        if (!doc) throw new Error("missing");
+        currentDoc = doc;
+        renderDoc(doc);
+        $("modules-block").hidden = true;
+        $("share").hidden = true;
+        showShare(location.href, `Saved quotation · ${doc.date}. Immutable snapshot.`);
+      } catch (err) {
+        $("doc-status").hidden = false;
+        $("doc-status").textContent = "This quotation could not be loaded. Ask the shop for a new link.";
+      }
+    } else if (d) {
+      try {
+        const doc = decodeDoc(d);
+        currentDoc = doc;
+        renderDoc(doc);
+        $("modules-block").hidden = true;
+        $("share").hidden = true;
+        showShare(location.href, `Snapshot · ${doc.date}. Self-contained.`);
+      } catch (err) {
+        $("doc-status").hidden = false;
+        $("doc-status").textContent = "This snapshot could not be read.";
+      }
+    } else {
+      const raw = location.hash.startsWith("#s=") ? location.hash.slice(3) : "";
+      if (raw) {
+        try { state = { ...DEFAULT, ...JSON.parse(atob(decodeURIComponent(raw))) }; } catch (_) {}
+      }
+      document.querySelectorAll("[data-module]").forEach((el) => {
+        el.checked = !!(state.modules && state.modules[el.dataset.module]);
+        el.addEventListener("change", () => {
+          state.modules = state.modules || {};
+          state.modules[el.dataset.module] = el.checked;
+          currentDoc = buildDoc();
+          renderDoc(currentDoc);
+        });
+      });
+      currentDoc = buildDoc();
+      renderDoc(currentDoc);
+      updateCatalogAlert(currentDoc);
+      $("modules-block").hidden = false;
+      $("share").hidden = false;
+    }
   </script>
 </body>
 </html>
