@@ -37,6 +37,13 @@
     .overview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; border-bottom: 1px solid var(--line); padding: 10px 0; }
     .overview div span { display: block; font-family: var(--mono); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
     .overview div b { font-weight: 500; font-size: 11px; }
+    .modules { margin-top: 14px; border: 1px dashed var(--line); border-radius: 4px; padding: 10px 12px; }
+    .modules h4 { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+    .module-row { display: flex; align-items: center; gap: 8px; font-size: 11px; padding: 4px 0; cursor: pointer; }
+    .module-row input { accent-color: var(--red); }
+    .module-row span { flex: 1; }
+    .module-row small { display: block; color: var(--muted); font-size: 9.5px; }
+    .module-row b { font-family: var(--mono); font-weight: 400; }
     .options { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; }
     .options h4 { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); margin: 0 0 6px; }
     .options-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 10.5px; line-height: 1.5; }
@@ -75,7 +82,7 @@
     @page { size: letter; margin: 0.55in 0.6in; }
     @media print {
       body { background: #fff; }
-      .toolbar { display: none !important; }
+      .toolbar, .modules { display: none !important; }
       .doc { width: auto; max-width: none; margin: 0; padding: 0; box-shadow: none; }
       .terms { break-before: page; }
       .signature { break-inside: avoid; }
@@ -135,10 +142,18 @@
     <div class="options">
       <h4>Optional services &amp; additions</h4>
       <div class="options-grid">
-        <div><b>Installation &amp; commissioning</b><span>Field installation, wiring, startup, and operator training — quote upon request.</span></div>
-        <div><b>Extended support</b><span>Remote monitoring, annual maintenance, and extended warranty — quote upon request.</span></div>
-        <div><b>Additional components</b><span>Spare-parts kit, I/O expansion, and custom software — quote upon request.</span></div>
+        <div><b>Remote monitoring</b><span>Setup and monitoring — quote upon request.</span></div>
+        <div><b>I/O expansion</b><span>Additional I/O and terminals — quote upon request.</span></div>
+        <div><b>Custom software</b><span>Reports, integrations, and site-specific logic — quote upon request.</span></div>
       </div>
+    </div>
+
+    <div class="modules no-print">
+      <h4>Add modules</h4>
+      <label class="module-row"><input type="checkbox" data-module="install" /> <span>Installation &amp; commissioning<small>Field installation, wiring, startup, operator training</small></span><b>$2,500</b></label>
+      <label class="module-row"><input type="checkbox" data-module="support" /> <span>Technical support — first year<small>Phone and remote support</small></span><b>$1,200</b></label>
+      <label class="module-row"><input type="checkbox" data-module="spares" /> <span>Spare-parts kit<small>Recommended spares for this panel</small></span><b>$850</b></label>
+      <label class="module-row"><input type="checkbox" data-module="warranty" /> <span>Extended warranty — year 3<small>Adds a third year of parts and labor</small></span><b>$900</b></label>
     </div>
 
     <div class="totals">
@@ -219,6 +234,13 @@
       plc: "Allen-Bradley", hmi: '10"', di: 16, do: 12, ai: 4, ao: 2, vfds: 2, hp: "5 hp",
       rateEng: 60, rateProd: 35, rateProg: 85, rateTest: 85,
       overhead: 19, margin: 28, discount: 0, tax: 0, validity: 30,
+      modules: { install: false, support: false, spares: false, warranty: false },
+    };
+    const MODULES = {
+      install: { label: "Installation & commissioning", sub: "Field installation, wiring, startup, operator training", price: 2500 },
+      support: { label: "Technical support — first year", sub: "Phone and remote support", price: 1200 },
+      spares: { label: "Spare-parts kit", sub: "Recommended spares for this panel", price: 850 },
+      warranty: { label: "Extended warranty — year 3", sub: "Adds a third year of parts and labor", price: 900 },
     };
     let state = { ...DEFAULT };
 
@@ -302,11 +324,15 @@
       const drivesShare = (e.drives / costRemainder) * sellRemainder;
       const engShare = ((e.labor + e.overheadCost) / costRemainder) * sellRemainder;
       const freightShare = e.freight;
+      const moduleRows = Object.entries(state.modules || {})
+        .filter(([, on]) => on)
+        .map(([key], i) => ({ id: String.fromCharCode(69 + i), qty: 1, title: MODULES[key].label, sub: MODULES[key].sub, net: MODULES[key].price, total: MODULES[key].price }));
       const rows = [
         { id: "A", qty: 1, title: `${state.project || "Control panel"} — control panel`, sub: `NEMA ${state.nema} · ${state.volt} · ${state.phase}-phase · ${e.io} I/O`, net: equipment, total: equipment, scope: true },
         ...(e.vfds ? [{ id: "B", qty: e.vfds, title: `VFD assembly — ${state.hp}`, sub: `${state.volt}, ${state.phase}-phase · speed control and motor feedback`, net: drivesShare / e.vfds, total: drivesShare }] : []),
         { id: "C", qty: 1, title: "Engineering, assembly & test", sub: "Design, build, programming, and factory acceptance test", net: engShare, total: engShare },
         { id: "D", qty: 1, title: "Freight", sub: "Continental US", net: freightShare, total: freightShare },
+        ...moduleRows,
       ];
       $("items").innerHTML = rows.map((r) => `<tr><td>${r.id}</td><td>${r.qty}</td><td><div class="line-title">${r.title}</div><div class="line-sub">${r.sub}</div>${r.scope ? `<div class="scope">${scopeHtml(e)}</div>` : ""}</td><td class="num">${money(r.net)}</td><td class="num">${money(r.total)}</td></tr>`).join("");
       $("ov-project").textContent = state.project || "—";
@@ -315,18 +341,32 @@
       $("ov-scope").textContent = SCOPE_LABEL[state.scope] || "Design & supply";
       $("cust-contact").textContent = state.contact || "—";
       $("cust-phone").textContent = state.phone || "";
-      $("subtotal").textContent = money(e.sell);
-      $("discount-row").hidden = !e.discount;
-      $("discount").textContent = `− ${money(e.discount)}`;
-      $("tax-row").hidden = !e.tax;
-      $("tax").textContent = money(e.tax);
-      $("total").textContent = money(e.total);
+      const moduleTotal = moduleRows.reduce((sum, r) => sum + r.total, 0);
+      const subtotal = e.sell + moduleTotal;
+      const discount = subtotal * (state.discount / 100);
+      const net = subtotal - discount;
+      const tax = net * (state.tax / 100);
+      const total = net + tax;
+      $("subtotal").textContent = money(subtotal);
+      $("discount-row").hidden = !discount;
+      $("discount").textContent = `− ${money(discount)}`;
+      $("tax-row").hidden = !tax;
+      $("tax").textContent = money(tax);
+      $("total").textContent = money(total);
     }
 
     const raw = location.hash.startsWith("#s=") ? location.hash.slice(3) : "";
     if (raw) {
       try { state = { ...DEFAULT, ...JSON.parse(atob(decodeURIComponent(raw))) }; } catch (_) {}
     }
+    document.querySelectorAll("[data-module]").forEach((el) => {
+      el.checked = !!(state.modules && state.modules[el.dataset.module]);
+      el.addEventListener("change", () => {
+        state.modules = state.modules || {};
+        state.modules[el.dataset.module] = el.checked;
+        render();
+      });
+    });
     $("print").addEventListener("click", () => window.print());
     render();
   </script>
