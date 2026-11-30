@@ -118,8 +118,10 @@
     <div style="display:flex;gap:16px;align-items:center">
       <a href="panel.html">← Back to the panel</a>
       <a href="documents.html">Documents</a>
+      <a href="quote-history.html">History</a>
     </div>
     <div style="display:flex;gap:8px;align-items:center">
+      <button id="save-rev" class="ghost">Save revision</button>
       <button id="toggle-custom" class="ghost">Highlight fields</button>
       <button id="print">Print / Save PDF</button>
     </div>
@@ -540,7 +542,37 @@
     $("term-warranty").textContent = shop.warranty || SHOP_DEFAULT.warranty;
     $("foot-company").textContent = shop.name || "Pinteq LLC";
     $("foot-email").textContent = shop.email || "matthew@pinteq.co";
-    $("print").addEventListener("click", () => window.print());
+    function saveRevision() {
+      try {
+        const list = JSON.parse(localStorage.getItem("pinteq.quotes") || "[]");
+        const cat = loadCatalog();
+        const record = {
+          quoteNo: "CQ-2601-104",
+          rev: "A",
+          customer: state.customer || "Customer",
+          project: state.project || "Project",
+          total: $("total").textContent,
+          catalogHash: cat && cat.hash ? cat.hash : null,
+          catalogParts: cat && cat.rows ? cat.rows.length : 0,
+          at: new Date().toISOString(),
+          state,
+        };
+        const sig = `${record.quoteNo}|${record.rev}|${record.total}|${record.catalogHash}|${JSON.stringify(record.state)}`;
+        if (list.some((r) => r.sig === sig)) {
+          $("save-rev").textContent = "Already saved";
+        } else {
+          record.sig = sig;
+          list.unshift(record);
+          localStorage.setItem("pinteq.quotes", JSON.stringify(list.slice(0, 20)));
+          $("save-rev").textContent = "Saved";
+        }
+        setTimeout(() => { $("save-rev").textContent = "Save revision"; }, 1600);
+      } catch (_) {
+        $("save-rev").textContent = "Could not save";
+      }
+    }
+    $("save-rev").addEventListener("click", saveRevision);
+    $("print").addEventListener("click", () => { saveRevision(); window.print(); });
     render();
   </script>
 </body>
