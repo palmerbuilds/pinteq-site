@@ -90,10 +90,11 @@
     <div class="panel">
       <div class="group">
         <div class="label">01 · The file</div>
-        <div class="field"><label for="file">CSV price file</label><input id="file" type="file" accept=".csv,text/csv" /></div>
+        <div class="field"><label for="file">CSV or Excel price file</label><input id="file" type="file" accept=".csv,.xlsx,.xls,text/csv" /></div>
         <div class="actions">
           <button class="btn btn-ghost" id="sample">Load the sample file</button>
           <button class="btn btn-ghost" id="download">Download the sample CSV</button>
+          <button class="btn btn-ghost" id="download-xlsx">Download the sample XLSX</button>
           <span class="status" id="status"></span>
         </div>
       </div>
@@ -151,6 +152,7 @@
     </div>
   </footer>
 
+  <script src="assets/xlsx.full.min.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const KEY = "pinteq.catalog";
@@ -238,23 +240,42 @@ VFD-5-480,"5 hp VFD, 480 V 3-phase",VFD,Northline,1120,EA`;
       if (!ok) $("status").textContent = "";
     }
 
-    function loadText(text, name) {
-      const rows = parseCsv(text);
-      if (rows.length < 2) { $("status").textContent = "That file has no data rows."; return; }
-      headers = rows[0].map((h) => h.trim());
-      data = rows.slice(1);
+    function loadRows(rows, name) {
+      if (!rows || rows.length < 2) { $("status").textContent = "That file has no data rows."; return; }
+      headers = rows[0].map((h) => String(h ?? "").trim());
+      data = rows.slice(1).filter((r) => r.some((c) => String(c ?? "").trim()));
       mapping = detect();
       renderMapping();
       renderPreview();
       $("status").textContent = `${name}: ${data.length} rows, ${headers.length} columns.`;
     }
 
+    function loadText(text, name) {
+      loadRows(parseCsv(text), name);
+    }
+
     $("file").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      const isCsv = /\.csv$/i.test(file.name) || file.type === "text/csv";
+      if (isCsv) {
+        const reader = new FileReader();
+        reader.onload = () => loadText(String(reader.result || ""), file.name);
+        reader.readAsText(file);
+        return;
+      }
       const reader = new FileReader();
-      reader.onload = () => loadText(String(reader.result || ""), file.name);
-      reader.readAsText(file);
+      reader.onload = () => {
+        try {
+          const wb = XLSX.read(new Uint8Array(reader.result), { type: "array" });
+          const sheetName = wb.SheetNames.find((n) => wb.Sheets[n] && wb.Sheets[n]["!ref"]) || wb.SheetNames[0];
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: false, defval: "" });
+          loadRows(rows, `${file.name} · ${sheetName}`);
+        } catch (err) {
+          $("status").textContent = "Could not read that workbook. Try a CSV or a single-sheet XLSX.";
+        }
+      };
+      reader.readAsArrayBuffer(file);
     });
 
     $("sample").addEventListener("click", () => loadText(SAMPLE, "sample.csv"));
@@ -266,6 +287,13 @@ VFD-5-480,"5 hp VFD, 480 V 3-phase",VFD,Northline,1120,EA`;
       a.download = "pinteq-catalog-sample.csv";
       a.click();
       URL.revokeObjectURL(a.href);
+    });
+
+    $("download-xlsx").addEventListener("click", () => {
+      const ws = XLSX.utils.aoa_to_sheet(parseCsv(SAMPLE));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Catalog");
+      XLSX.writeFile(wb, "pinteq-catalog-sample.xlsx");
     });
 
     $("import").addEventListener("click", () => {
