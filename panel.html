@@ -57,6 +57,10 @@
     .seg button:disabled { opacity: 0.3; cursor: not-allowed; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .check { display: flex; align-items: center; gap: 8px; font-size: 0.76rem; color: var(--slate); padding: 4px 0; cursor: pointer; }
+    .check input { accent-color: var(--red); }
+    .check span { flex: 1; }
+    .check b { font-family: var(--mono); font-weight: 400; font-size: 0.72rem; }
     .field { margin-top: 8px; }
     .field label { display: block; font-size: 0.66rem; color: rgba(47,58,61,0.6); margin-bottom: 4px; }
     .field input, .field select { width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; color: var(--ink); padding: 7px 8px; font: inherit; font-size: 0.78rem; }
@@ -301,6 +305,12 @@
                 <button data-size="large">Large</button>
               </div>
             </div>
+            <div class="group">
+              <div class="label">Timing</div>
+              <div class="field"><label for="needby">Need by</label>
+                <select id="needby"><option>6 weeks</option><option selected>8 weeks</option><option>12 weeks</option><option>Not sure</option></select>
+              </div>
+            </div>
           </div>
 
           <div class="step-pane" data-pane="3">
@@ -360,6 +370,13 @@
                 <div class="field"><label for="tax">Tax %</label><input id="tax" type="number" min="0" max="100" value="0" /></div>
               </div>
               <div class="field"><label for="validity">Validity (days)</label><input id="validity" type="number" min="1" max="365" value="30" /></div>
+            </div>
+            <div class="group">
+              <div class="label">Add modules</div>
+              <label class="check"><input type="checkbox" data-module="install" /> <span>Installation &amp; commissioning</span><b>$2,500</b></label>
+              <label class="check"><input type="checkbox" data-module="support" /> <span>Technical support — first year</span><b>$1,200</b></label>
+              <label class="check"><input type="checkbox" data-module="spares" /> <span>Spare-parts kit</span><b>$850</b></label>
+              <label class="check"><input type="checkbox" data-module="warranty" /> <span>Extended warranty — year 3</span><b>$900</b></label>
             </div>
           </div>
 
@@ -429,6 +446,7 @@
           <div class="totals">
             <div class="tot"><span>Cost</span><span class="n" id="cost">—</span></div>
             <div class="tot"><span>Material + labor + overhead + freight</span><span class="n" id="cost-note">—</span></div>
+            <div class="tot" id="options-row" hidden><span>Options</span><span class="n" id="options-total">—</span></div>
             <div class="tot strong"><span>Indicative sell</span><span class="n" id="sell">—</span></div>
             <div class="tot sub" id="discount-row" hidden><span>Discount</span><span class="n" id="discount-amt">—</span></div>
             <div class="tot sub" id="tax-row" hidden><span>Tax</span><span class="n" id="tax-amt">—</span></div>
@@ -519,6 +537,7 @@
       plc: "Allen-Bradley", hmi: '10"', di: 16, do: 12, ai: 4, ao: 2, vfds: 2, hp: "5 hp",
       rateEng: 60, rateProd: 35, rateProg: 85, rateTest: 85,
       overhead: 19, margin: 28, discount: 0, tax: 0, validity: 30,
+      modules: { install: false, support: false, spares: false, warranty: false },
     };
     let state = { ...DEFAULT };
     let baseline = null;
@@ -528,6 +547,15 @@
     const VOLT_FACTOR = { "480 V": 1, "240 V": 1.08, "208 V": 1.12 };
     const HP_FACTOR = { "1 hp": 0.45, "3 hp": 0.72, "5 hp": 1, "10 hp": 1.55, "20 hp": 2.6 };
     const PHASE_FACTOR = { "3": 1, "1": 0.9 };
+    const ADDONS = {
+      install: { label: "Installation & commissioning", price: 2500 },
+      support: { label: "Technical support — first year", price: 1200 },
+      spares: { label: "Spare-parts kit", price: 850 },
+      warranty: { label: "Extended warranty — year 3", price: 900 },
+    };
+    function moduleTotalFor(s) {
+      return Object.entries(s.modules || {}).reduce((sum, [key, on]) => sum + (on ? (ADDONS[key]?.price || 0) : 0), 0);
+    }
     const DISCONNECT_PRICE = { "100": 145, "200": 232, "400": 420, "600": 680 };
     const HMI_PRICE = { '7"': 612, '10"': 850, '15"': 1400 };
     const PLC_FACTOR = { "Allen-Bradley": 1.25, "IDEC": 1, "Open": 0.85 };
@@ -567,7 +595,9 @@
       const freight = 180;
       const cost = material + labor + overheadCost + freight;
       const margin = state.margin / 100;
-      const sell = cost / (1 - margin);
+      const baseSell = cost / (1 - margin);
+      const moduleTotal = moduleTotalFor(state);
+      const sell = baseSell + moduleTotal;
       const discount = sell * (state.discount / 100);
       const net = sell - discount;
       const tax = net * (state.tax / 100);
@@ -590,7 +620,7 @@
       items.push({ name: `Overhead — ${state.overhead}%`, qty: 1, unit: overheadCost });
       items.push({ name: "Freight", qty: 1, unit: freight });
 
-      return { items, material, labor, overheadCost, freight, cost, sell, discount, net, tax, total, effective, hours, io, vfds };
+      return { items, material, labor, overheadCost, freight, cost, baseSell, moduleTotal, sell, discount, net, tax, total, effective, hours, io, vfds };
     }
 
     function estimate() { return estimateFor(state); }
@@ -601,7 +631,7 @@
       if (step === 1) lines = ["PROJECT", state.customer.toUpperCase().slice(0, 14), INDUSTRY_LABEL[state.industry].toUpperCase()];
       else if (step === 2) lines = [`${state.volt} · ${state.phase}Ø`, `${state.disconnect} A`, `NEMA ${state.nema} · ${state.size.toUpperCase()}`];
       else if (step === 3) lines = [state.plc.toUpperCase().slice(0, 13), `${state.hmi} HMI`, `${Number(state.di) + Number(state.do) + Number(state.ai) + Number(state.ao)} I/O · ${state.vfds} DR`];
-      else if (step === 4) lines = [`MARGIN ${state.margin}%`, `OVH ${state.overhead}%`, `DISC ${state.discount}%`];
+      else if (step === 4) lines = [`MARGIN ${state.margin}%`, `MOD ${moduleTotalFor(state) ? money(moduleTotalFor(state)) : "—"}`, `DISC ${state.discount}%`];
       else lines = state.commissioned ? ["COMMISSIONED", "CPQ-01", "READY"] : ["READY", "COMMISSION", "CPQ-01"];
       $("screen").innerHTML = [`<div class="big">PINTEQ CPQ</div>`, ...lines, `<div class="dim">STEP ${step} / 5</div>`].join("<br>");
     }
@@ -616,6 +646,7 @@
         ["Enclosure", `NEMA ${state.nema} · ${state.size}`],
         ["Control", `${state.plc} · ${state.hmi} HMI · ${e.io} I/O · ${e.vfds} drives`],
         ["Commercial", `${state.margin}% margin · ${state.overhead}% overhead · ${state.discount}% disc`],
+        ["Modules", moduleTotalFor(state) ? `${money(moduleTotalFor(state))}` : "None"],
         ["Estimate", money(e.sell)],
       ].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
     }
@@ -630,6 +661,8 @@
       $("cost").textContent = money(e.cost);
       $("cost-note").textContent = `${money(e.material)} + ${money(e.labor)} + ${money(e.overheadCost)} + ${money(e.freight)}`;
       $("sell").textContent = money(e.sell);
+      $("options-row").hidden = !e.moduleTotal;
+      $("options-total").textContent = money(e.moduleTotal);
 
       $("discount-row").hidden = !e.discount;
       $("discount-amt").textContent = e.discount ? `− ${money(e.discount)}` : "";
@@ -726,6 +759,14 @@
     $("disconnect").addEventListener("change", (e) => { state.disconnect = e.target.value; render(); });
     $("hmi").addEventListener("change", (e) => { state.hmi = e.target.value; render(); });
     $("hp").addEventListener("change", (e) => { state.hp = e.target.value; render(); });
+    $("needby").addEventListener("change", (e) => { state.needBy = e.target.value; render(); });
+    document.querySelectorAll("[data-module]").forEach((el) => {
+      el.addEventListener("change", () => {
+        state.modules = state.modules || {};
+        state.modules[el.dataset.module] = el.checked;
+        render();
+      });
+    });
 
     function bindSeg(id, key) {
       document.querySelectorAll(`#${id} button`).forEach((b) => {
@@ -765,6 +806,9 @@
       $("overhead").value = state.overhead; $("margin").value = state.margin;
       $("discount").value = state.discount; $("tax").value = state.tax;
       $("validity").value = state.validity;
+      document.querySelectorAll("[data-module]").forEach((el) => {
+        el.checked = !!(state.modules && state.modules[el.dataset.module]);
+      });
     }
 
     document.querySelectorAll(".hotspot").forEach((h) => {
