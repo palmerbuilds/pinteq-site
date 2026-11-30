@@ -149,6 +149,12 @@
     .status { font-family: var(--mono); font-size: 0.6rem; color: var(--green); min-height: 1em; padding: 0 24px 16px; }
     footer { border-top: 1px solid var(--line); padding: 22px 0 40px; }
     .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em; color: rgba(47,58,61,0.5); text-transform: uppercase; }
+    .change-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+    .timer { font-family: var(--mono); text-align: right; }
+    .timer span { display: block; font-size: 1.5rem; color: var(--ink); line-height: 1; }
+    .timer small { display: block; font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(47,58,61,0.55); margin-top: 4px; }
+    .timer.over span { color: var(--red); }
+    .timer.done span { color: var(--green); }
     .presets { display: flex; gap: 8px; flex-wrap: wrap; }
     .presets button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 0.78rem; padding: 8px 12px; border-radius: 4px; cursor: pointer; }
     .presets button:hover { border-color: var(--slate); }
@@ -189,6 +195,12 @@
       body { background: #fff; } body::before { display: none; }
       .wrap { max-width: none; padding: 0; }
       .quote-paper { box-shadow: none; border: 0; max-width: none; }
+      body.print-quote #change, body.print-quote .quote-actions { display: none !important; }
+      body.print-co #quote, body.print-co .change-head, body.print-co .presets, body.print-co .delta, body.print-co .change-actions, body.print-co .co-actions { display: none !important; }
+      body.print-co #change { display: block !important; padding: 0; }
+      body.print-co .co-doc { box-shadow: none; border: 0; margin: 0; max-width: none; }
+      .co-foot, .strip { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      @page { margin: 12mm; }
     }
   </style>
 </head>
@@ -444,8 +456,13 @@
     </section>
 
     <section class="section change" id="change" hidden>
-      <h2>Customer change</h2>
-      <p class="sub">The customer changed the job. Mark it, price it, send it — in minutes.</p>
+      <div class="change-head">
+        <div>
+          <h2>Customer change</h2>
+          <p class="sub">The customer changed the job. Mark it, price it, send it — in minutes.</p>
+        </div>
+        <div class="timer" id="timer-wrap"><span id="timer">00:00</span><small>target 10:00</small></div>
+      </div>
       <div class="presets" id="presets">
         <button data-change="drive">Add a drive</button>
         <button data-change="volt">Change voltage</button>
@@ -760,7 +777,17 @@
       });
     });
 
-    $("print").addEventListener("click", () => window.print());
+    function printOnly(mode) {
+      document.body.classList.remove("print-quote", "print-co");
+      document.body.classList.add(`print-${mode}`);
+      const cleanup = () => {
+        document.body.classList.remove(`print-${mode}`);
+        window.removeEventListener("afterprint", cleanup);
+      };
+      window.addEventListener("afterprint", cleanup);
+      window.print();
+    }
+    $("print").addEventListener("click", () => printOnly("quote"));
     $("share").addEventListener("click", async () => {
       const snap = encodeURIComponent(btoa(JSON.stringify(state)));
       const url = `${location.href.split("#")[0]}#s=${snap}`;
@@ -771,6 +798,10 @@
       state = { ...DEFAULT };
       change = { active: false, preset: null, approved: false, rev: "A", order: false };
       baseline = null;
+      timerStart = null;
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      $("timer").textContent = "00:00";
+      $("timer-wrap").classList.remove("done", "over");
       $("change").hidden = true;
       $("stage").classList.remove("open");
       $("commission").textContent = "Commission the panel";
@@ -845,7 +876,30 @@
       }
     }
 
+    let timerStart = null;
+    let timerId = null;
+    function tick() {
+      if (!timerStart) return;
+      const s = Math.floor((Date.now() - timerStart) / 1000);
+      const mm = String(Math.floor(s / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      $("timer").textContent = `${mm}:${ss}`;
+      $("timer-wrap").classList.toggle("over", s > 600);
+    }
+    function startTimer() {
+      if (timerStart) return;
+      timerStart = Date.now();
+      timerId = setInterval(tick, 1000);
+      tick();
+    }
+    function stopTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      const s = timerStart ? Math.floor((Date.now() - timerStart) / 1000) : 0;
+      $("timer-wrap").classList.toggle("done", s > 0 && s <= 600);
+    }
+
     $("customer-change").addEventListener("click", () => {
+      startTimer();
       if (!change.active) {
         change.active = true;
         baseline = { ...state };
@@ -890,10 +944,11 @@
       if (!change.order || change.approved) return;
       change.approved = true;
       change.rev = "B";
+      stopTimer();
       render();
     });
 
-    $("print-co").addEventListener("click", () => window.print());
+    $("print-co").addEventListener("click", () => printOnly("co"));
 
     const raw = location.hash.startsWith("#s=") ? location.hash.slice(3) : "";
     if (raw) {
