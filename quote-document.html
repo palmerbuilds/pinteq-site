@@ -37,6 +37,7 @@
     .meta { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; margin-top: 14px; }
     .meta div span { display: block; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
     .meta div b { font-weight: 500; font-size: 12px; }
+    .catalog-alert { margin-top: 12px; border-left: 3px solid var(--red); background: rgba(230,66,35,0.06); padding: 8px 10px; font-size: 10.5px; line-height: 1.5; color: var(--muted); }
     .overview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; border-bottom: 1px solid var(--line); padding: 10px 0; }
     .overview div span { display: block; font-family: var(--mono); font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
     .overview div b { font-weight: 500; font-size: 11px; }
@@ -102,7 +103,7 @@
     @page { size: letter; margin: 0.55in 0.6in; }
     @media print {
       body { background: #fff; }
-      .toolbar, .modules { display: none !important; }
+      .toolbar, .modules, .no-print { display: none !important; }
       .doc { width: auto; max-width: none; margin: 0; padding: 0; box-shadow: none; }
       .terms { break-before: page; }
       .appendix { break-before: page; }
@@ -151,6 +152,8 @@
       <div><span>Date</span><b id="q-date"></b></div>
       <div><span>Valid for</span><b id="q-valid">30 days</b></div>
     </div>
+
+    <div class="catalog-alert no-print" id="catalog-alert" hidden></div>
 
     <div class="overview" data-custom="Project overview">
       <div><span>Project</span><b id="ov-project">Line 4 retrofit</b></div>
@@ -472,9 +475,19 @@
         return hit ? [hit.sku, hit.description || desc, qty, hit.vendor || "—"] : [sku, desc, qty, vendor];
       });
       $("bom-rows").innerHTML = finalRows.map(([sku, desc, qty, vendor]) => `<tr><td>${sku}</td><td>${desc}</td><td class="num">${qty}</td><td>${vendor}</td></tr>`).join("");
+      const catWhen = catalog && catalog.importedAt ? new Date(catalog.importedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
       $("bom-source").textContent = catalog && catalog.rows && catalog.rows.length
-        ? `BOM from your imported catalog (${catalog.rows.length} parts).`
+        ? `BOM from your imported catalog (${catalog.rows.length} parts${catWhen ? ` · ${catWhen}` : ""}).`
         : "Part numbers are representative of the configured panel; the final BOM is confirmed at order.";
+      let lastQuote = null;
+      try { lastQuote = JSON.parse(localStorage.getItem("pinteq.lastQuote") || "null"); } catch (_) {}
+      if (lastQuote && catalog && catalog.hash && lastQuote.catalogHash !== catalog.hash) {
+        $("catalog-alert").hidden = false;
+        $("catalog-alert").textContent = `The catalog changed since quotation ${lastQuote.quoteNo}. This quotation uses the current catalog.`;
+      } else {
+        $("catalog-alert").hidden = true;
+      }
+      try { localStorage.setItem("pinteq.lastQuote", JSON.stringify({ catalogHash: catalog && catalog.hash ? catalog.hash : null, quoteNo: "CQ-2601-104", at: new Date().toISOString() })); } catch (_) {}
       $("pricing-note").textContent = catalog && catalog.rows && catalog.rows.length
         ? "Pricing is based on your imported catalog; the final quote is confirmed after part and design review."
         : "This quotation is offered under the terms described here. It is a planning estimate based on example catalog pricing; the final quote is confirmed after part and design review.";

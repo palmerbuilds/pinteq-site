@@ -718,8 +718,9 @@
     }
 
     function render() {
-      $("band").innerHTML = loadCatalog()
-        ? "<b>Planning estimate.</b> Pricing from your imported catalog; standard labor and overhead. Not a binding quote."
+      const bandCat = loadCatalog();
+      $("band").innerHTML = bandCat && bandCat.rows
+        ? `<b>Planning estimate.</b> Pricing from your imported catalog (${bandCat.rows.length} parts); standard labor and overhead. Not a binding quote.`
         : "<b>Planning estimate.</b> Example pricing and standard labor; your part costs replace these in the review. Not a binding quote.";
       if (state.volt === "480 V" && state.phase === "1") state.phase = "3";
       document.querySelectorAll(".step-btn").forEach((b) => {

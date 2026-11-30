@@ -55,6 +55,8 @@
     table.preview th { text-align: left; font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(47,58,61,0.5); font-weight: 500; padding: 0 6px 6px 0; border-bottom: 1px solid var(--line); }
     table.preview td { padding: 6px 6px 6px 0; border-bottom: 1px solid rgba(47,58,61,0.08); }
     table.preview td.num { font-family: var(--mono); }
+    .diff-line { font-size: 0.84rem; margin: 0 0 6px; }
+    .diff-list { margin: 0 0 8px 14px; padding: 0; font-size: 0.78rem; color: rgba(47,58,61,0.75); }
     .note { border-left: 3px solid var(--red); background: rgba(230,66,35,0.06); padding: 11px 13px; font-size: 0.84rem; line-height: 1.55; color: rgba(47,58,61,0.8); margin-top: 14px; }
     .note b { color: var(--ink); }
     .catalog-card { display: flex; justify-content: space-between; gap: 14px; align-items: center; flex-wrap: wrap; }
@@ -112,6 +114,15 @@
           <div class="field"><label for="map-uom">UOM</label><select id="map-uom" data-key="uom"></select></div>
         </div>
         <p class="warn" id="map-warn" hidden></p>
+      </div>
+
+      <div class="group" id="diff" hidden>
+        <div class="label">Replace the current catalog?</div>
+        <div id="diff-body"></div>
+        <div class="actions">
+          <button class="btn btn-red" id="confirm-import">Replace the catalog</button>
+          <button class="btn btn-ghost" id="cancel-import">Cancel</button>
+        </div>
       </div>
 
       <div class="group" id="preview-group" hidden>
@@ -296,8 +307,17 @@ VFD-5-480,"5 hp VFD, 480 V 3-phase",VFD,Northline,1120,EA`;
       XLSX.writeFile(wb, "pinteq-catalog-sample.xlsx");
     });
 
-    $("import").addEventListener("click", () => {
-      const rows = data.map((r) => ({
+    let pendingRows = [];
+    const money = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("en-US");
+    function getCatalog() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) { return null; } }
+    function hashRows(rows) {
+      const text = rows.slice().sort((a, b) => a.sku.localeCompare(b.sku)).map((r) => `${r.sku}|${Number(r.cost) || 0}`).join(";");
+      let h = 5381;
+      for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;
+      return h.toString(16);
+    }
+    function buildRows() {
+      return data.map((r) => ({
         sku: mapping.sku !== undefined ? (r[mapping.sku] || "").trim() : "",
         description: mapping.description !== undefined ? (r[mapping.description] || "").trim() : "",
         cost: mapping.cost !== undefined ? Number(String(r[mapping.cost] || "").replace(/[^0-9.-]/g, "")) || 0 : 0,
@@ -305,14 +325,40 @@ VFD-5-480,"5 hp VFD, 480 V 3-phase",VFD,Northline,1120,EA`;
         category: mapping.category !== undefined ? (r[mapping.category] || "").trim() : "",
         uom: mapping.uom !== undefined ? (r[mapping.uom] || "").trim() : "",
       })).filter((r) => r.sku && r.cost > 0);
+    }
+    function saveCatalog(rows) {
       try {
-        localStorage.setItem(KEY, JSON.stringify({ rows, importedAt: new Date().toISOString(), source: "csv" }));
+        localStorage.setItem(KEY, JSON.stringify({ rows, importedAt: new Date().toISOString(), source: "import", hash: hashRows(rows) }));
         $("import-status").textContent = `Imported ${rows.length} rows. Reload the panel or quotation to price from them.`;
+        $("diff").hidden = true;
+        pendingRows = [];
         renderCatalog();
       } catch (_) {
         $("import-status").textContent = "Could not save the catalog in this browser.";
       }
+    }
+    $("import").addEventListener("click", () => {
+      const rows = buildRows();
+      if (!rows.length) return;
+      const existing = getCatalog();
+      if (existing && existing.rows && existing.rows.length) {
+        pendingRows = rows;
+        const oldMap = new Map(existing.rows.map((r) => [r.sku, Number(r.cost) || 0]));
+        const added = rows.filter((r) => !oldMap.has(r.sku));
+        const removed = existing.rows.filter((r) => !rows.find((n) => n.sku === r.sku));
+        const changed = rows.filter((r) => oldMap.has(r.sku) && oldMap.get(r.sku) !== Number(r.cost));
+        $("diff-body").innerHTML = `
+          <div class="diff-line"><b>${changed.length}</b> price change${changed.length === 1 ? "" : "s"}, <b>${added.length}</b> added, <b>${removed.length}</b> removed.</div>
+          ${changed.length ? `<ul class="diff-list">${changed.slice(0, 6).map((r) => `<li>${r.sku}: ${money(oldMap.get(r.sku))} → ${money(r.cost)}</li>`).join("")}</ul>` : ""}
+          ${added.length ? `<div class="diff-line">Added: ${added.slice(0, 6).map((r) => r.sku).join(", ")}</div>` : ""}
+          ${removed.length ? `<div class="diff-line">Removed: ${removed.slice(0, 6).map((r) => r.sku).join(", ")}</div>` : ""}`;
+        $("diff").hidden = false;
+      } else {
+        saveCatalog(rows);
+      }
     });
+    $("confirm-import").addEventListener("click", () => { if (pendingRows.length) saveCatalog(pendingRows); });
+    $("cancel-import").addEventListener("click", () => { $("diff").hidden = true; pendingRows = []; });
 
     function renderCatalog() {
       let cat = null;
@@ -320,7 +366,8 @@ VFD-5-480,"5 hp VFD, 480 V 3-phase",VFD,Northline,1120,EA`;
       if (cat && cat.rows && cat.rows.length) {
         $("catalog-count").textContent = `${cat.rows.length} parts`;
         const when = cat.importedAt ? new Date(cat.importedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
-        $("catalog-meta").textContent = `Imported ${when}. The quotation BOM matches by category and description.`;
+        const v = cat.hash ? ` · v${cat.hash.slice(0, 6)}` : "";
+        $("catalog-meta").textContent = `Imported ${when} · ${cat.rows.length} parts${v}. The quotation BOM matches by category and description.`;
         $("clear").hidden = false;
       } else {
         $("catalog-count").textContent = "No catalog";
