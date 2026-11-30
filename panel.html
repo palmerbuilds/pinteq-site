@@ -509,6 +509,7 @@
           <div class="co-approve"><span>Approved by customer</span><b id="co-approval">Pending</b></div>
         </div>
         <div class="co-actions">
+          <a class="btn btn-ghost" id="customer-co" href="change-order.html" target="_blank" rel="noopener">Customer change order</a>
           <button class="btn btn-ghost" id="print-co">Print</button>
           <button class="btn btn-red" id="approve-co">Mark approved</button>
         </div>
@@ -917,6 +918,7 @@
         $("co-approval").textContent = change.approved ? `Approved · ${new Date().toLocaleDateString()}` : "Pending";
         $("approve-co").disabled = change.approved;
         $("approve-co").textContent = change.approved ? "Approved — Rev B frozen" : "Mark approved";
+        $("customer-co").href = `change-order.html#s=${encodeURIComponent(btoa(JSON.stringify({ before: baseline, after: state })))}`;
         document.querySelectorAll("#presets button").forEach((b) => { b.disabled = change.approved; });
         $("co-meta").innerHTML = `CQ-2601-104 · Rev ${change.rev}<br>${new Date().toLocaleDateString()}`;
       }
