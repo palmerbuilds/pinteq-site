@@ -454,7 +454,7 @@
             <div class="tot strong" id="total-row" hidden><span>Total</span><span class="n" id="total">—</span></div>
           </div>
           <div class="chip" id="margin-chip">—</div>
-          <div class="band"><b>Planning estimate.</b> Example pricing and standard labor; your part costs replace these in the review. Not a binding quote.</div>
+          <div class="band" id="band"><b>Planning estimate.</b> Example pricing and standard labor; your part costs replace these in the review. Not a binding quote.</div>
           <details class="cost-detail">
             <summary>Cost detail</summary>
             <div class="cost-lines" id="cost-lines"></div>
@@ -555,6 +555,24 @@
       spares: { label: "Spare-parts kit", price: 850 },
       warranty: { label: "Extended warranty — year 3", price: 900 },
     };
+    const CATEGORY_RE = {
+      enclosure: /enclos|box|cabinet/i,
+      disconnect: /disconnect|breaker|switch/i,
+      psu: /power supply|psu|24\s*v/i,
+      plc: /plc|controller|processor/i,
+      hmi: /hmi|touchscreen|display|panelview/i,
+      terminals: /terminal|wire|label/i,
+      vfd: /vfd|drive|inverter/i,
+    };
+    function loadCatalog() {
+      try { return JSON.parse(localStorage.getItem("pinteq.catalog") || "null"); } catch (_) { return null; }
+    }
+    function catalogUnit(catalog, key) {
+      if (!catalog || !catalog.rows) return null;
+      const re = CATEGORY_RE[key];
+      const hit = catalog.rows.find((r) => re.test(r.category || "") || re.test(r.description || ""));
+      return hit && Number.isFinite(Number(hit.cost)) ? Number(hit.cost) : null;
+    }
     function moduleTotalFor(s) {
       return Object.entries(s.modules || {}).reduce((sum, [key, on]) => sum + (on ? (ADDONS[key]?.price || 0) : 0), 0);
     }
@@ -574,15 +592,16 @@
       const io = di + dout + ai + ao;
       const vfds = Math.max(0, Number(state.vfds) || 0);
       const phaseF = PHASE_FACTOR[state.phase] || 1;
-      const enclosure = 380 * sf + (state.nema === "4X" ? 1200 : 0);
-      const disconnect = DISCONNECT_PRICE[state.disconnect] || 232;
-      const psu = 128 * sf;
+      const catalog = loadCatalog();
+      const enclosure = catalogUnit(catalog, "enclosure") ?? (380 * sf + (state.nema === "4X" ? 1200 : 0));
+      const disconnect = catalogUnit(catalog, "disconnect") ?? (DISCONNECT_PRICE[state.disconnect] || 232);
+      const psu = catalogUnit(catalog, "psu") ?? (128 * sf);
       const plcBase = io <= 16 ? 420 : io <= 32 ? 650 : 1200;
-      const plc = plcBase * (PLC_FACTOR[state.plc] || 1);
-      const hmi = HMI_PRICE[state.hmi] || 850;
-      const terminals = 48 * sf + io * 2;
+      const plc = catalogUnit(catalog, "plc") ?? (plcBase * (PLC_FACTOR[state.plc] || 1));
+      const hmi = catalogUnit(catalog, "hmi") ?? (HMI_PRICE[state.hmi] || 850);
+      const terminals = catalogUnit(catalog, "terminals") ?? (48 * sf + io * 2);
       const misc = 150 * sf;
-      const driveUnit = 510 * sf * (VOLT_FACTOR[state.volt] || 1) * (HP_FACTOR[state.hp] || 1) * phaseF;
+      const driveUnit = catalogUnit(catalog, "vfd") ?? (510 * sf * (VOLT_FACTOR[state.volt] || 1) * (HP_FACTOR[state.hp] || 1) * phaseF);
       const drives = vfds * driveUnit;
       const material = enclosure + disconnect + psu + plc + hmi + terminals + misc + drives;
 
@@ -699,6 +718,9 @@
     }
 
     function render() {
+      $("band").innerHTML = loadCatalog()
+        ? "<b>Planning estimate.</b> Pricing from your imported catalog; standard labor and overhead. Not a binding quote."
+        : "<b>Planning estimate.</b> Example pricing and standard labor; your part costs replace these in the review. Not a binding quote.";
       if (state.volt === "480 V" && state.phase === "1") state.phase = "3";
       document.querySelectorAll(".step-btn").forEach((b) => {
         const n = Number(b.dataset.step);

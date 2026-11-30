@@ -229,7 +229,7 @@
           </ul>
         </div>
       </div>
-      <div class="terms-note">
+      <div class="terms-note" id="pricing-note">
         This quotation is offered under the terms described here. It is a planning estimate based on
         example catalog pricing; the final quote is confirmed after part and design review.
       </div>
@@ -325,6 +325,25 @@
     const DISCONNECT_PRICE = { "100": 145, "200": 232, "400": 420, "600": 680 };
     const HMI_PRICE = { '7"': 612, '10"': 850, '15"': 1400 };
     const PLC_FACTOR = { "Allen-Bradley": 1.25, "IDEC": 1, "Open": 0.85 };
+    const CATEGORY_RE = {
+      enclosure: /enclos|box|cabinet/i,
+      disconnect: /disconnect|breaker|switch/i,
+      psu: /power supply|psu|24\s*v/i,
+      plc: /plc|controller|processor/i,
+      hmi: /hmi|touchscreen|display|panelview/i,
+      terminals: /terminal|wire|label/i,
+      vfd: /vfd|drive|inverter/i,
+    };
+    function loadCatalog() {
+      try { return JSON.parse(localStorage.getItem("pinteq.catalog") || "null"); } catch (_) { return null; }
+    }
+    function catalogUnit(catalog, key) {
+      if (!catalog || !catalog.rows) return null;
+      const re = CATEGORY_RE[key];
+      const hit = catalog.rows.find((r) => re.test(r.category || "") || re.test(r.description || ""));
+      return hit && Number.isFinite(Number(hit.cost)) ? Number(hit.cost) : null;
+    }
+
     const INDUSTRY_LABEL = { food: "Food & Beverage", mfg: "Manufacturing", water: "Water / Wastewater", pharma: "Pharma" };
     const PRODUCT_LABEL = { panel: "Control panel", skid: "Skid", retrofit: "Retrofit" };
     const SCOPE_LABEL = { design: "Design & supply", supply: "Supply only", install: "Supply & install" };
@@ -339,15 +358,16 @@
       const io = di + dout + ai + ao;
       const vfds = Math.max(0, Number(s.vfds) || 0);
       const phaseF = PHASE_FACTOR[s.phase] || 1;
-      const enclosure = 380 * sf + (s.nema === "4X" ? 1200 : 0);
-      const disconnect = DISCONNECT_PRICE[s.disconnect] || 232;
-      const psu = 128 * sf;
+      const catalog = loadCatalog();
+      const enclosure = catalogUnit(catalog, "enclosure") ?? (380 * sf + (s.nema === "4X" ? 1200 : 0));
+      const disconnect = catalogUnit(catalog, "disconnect") ?? (DISCONNECT_PRICE[s.disconnect] || 232);
+      const psu = catalogUnit(catalog, "psu") ?? (128 * sf);
       const plcBase = io <= 16 ? 420 : io <= 32 ? 650 : 1200;
-      const plc = plcBase * (PLC_FACTOR[s.plc] || 1);
-      const hmi = HMI_PRICE[s.hmi] || 850;
-      const terminals = 48 * sf + io * 2;
+      const plc = catalogUnit(catalog, "plc") ?? (plcBase * (PLC_FACTOR[s.plc] || 1));
+      const hmi = catalogUnit(catalog, "hmi") ?? (HMI_PRICE[s.hmi] || 850);
+      const terminals = catalogUnit(catalog, "terminals") ?? (48 * sf + io * 2);
       const misc = 150 * sf;
-      const driveUnit = 510 * sf * (VOLT_FACTOR[s.volt] || 1) * (HP_FACTOR[s.hp] || 1) * phaseF;
+      const driveUnit = catalogUnit(catalog, "vfd") ?? (510 * sf * (VOLT_FACTOR[s.volt] || 1) * (HP_FACTOR[s.hp] || 1) * phaseF);
       const drives = vfds * driveUnit;
       const material = enclosure + disconnect + psu + plc + hmi + terminals + misc + drives;
       const hours = {
@@ -455,6 +475,9 @@
       $("bom-source").textContent = catalog && catalog.rows && catalog.rows.length
         ? `BOM from your imported catalog (${catalog.rows.length} parts).`
         : "Part numbers are representative of the configured panel; the final BOM is confirmed at order.";
+      $("pricing-note").textContent = catalog && catalog.rows && catalog.rows.length
+        ? "Pricing is based on your imported catalog; the final quote is confirmed after part and design review."
+        : "This quotation is offered under the terms described here. It is a planning estimate based on example catalog pricing; the final quote is confirmed after part and design review.";
       $("ov-project").textContent = state.project || "—";
       $("ov-system").textContent = PRODUCT_LABEL[state.product] || "Control panel";
       $("ov-app").textContent = INDUSTRY_LABEL[state.industry] || "Industrial";

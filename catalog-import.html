@@ -137,8 +137,8 @@
       </div>
       <div class="note">
         <b>What the import does.</b> The BOM appendix in the quotation matches the configured panel's
-        components to your catalog by category and description. The quotation price stays the
-        planning estimate; the parts become real.
+        components to your catalog by category and description. The price follows the catalog costs;
+        labor and overhead stay standard.
       </div>
     </div>
   </main>
@@ -279,7 +279,7 @@ VFD-5-480,"5 hp VFD, 480 V 3-phase",VFD,Northline,1120,EA`;
       })).filter((r) => r.sku && r.cost > 0);
       try {
         localStorage.setItem(KEY, JSON.stringify({ rows, importedAt: new Date().toISOString(), source: "csv" }));
-        $("import-status").textContent = `Imported ${rows.length} rows. The quotation BOM will use them.`;
+        $("import-status").textContent = `Imported ${rows.length} rows. Reload the panel or quotation to price from them.`;
         renderCatalog();
       } catch (_) {
         $("import-status").textContent = "Could not save the catalog in this browser.";
