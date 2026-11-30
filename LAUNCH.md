@@ -17,7 +17,7 @@
 | Documents | Quotation (4 printed pages), change order (2), BOM appendix |
 | Numbers | `CQ-YYMM-XXX` and `CO-YYMM-XXX`, persisted across tabs |
 | Customer paths | Change request, acceptance, both write-only and quote-scoped |
-| Shop paths | Catalog CSV/XLSX import, shop settings/logo, quote history |
+| Shop paths | Catalog CSV/XLSX import, shop settings/logo, quote history, magic-link account page (ready) |
 | Security | Escaped output, get-only share reads, denied listing, restricted browser key, catalog validation |
 | Legal | Privacy and terms pages (draft, counsel review pending) |
 | A11y | Skip links, visible focus, reduced motion, cream-page contrast, 390px fit |
@@ -40,6 +40,9 @@ Firebase Auth is uninitialized (`CONFIGURATION_NOT_FOUND`). The Identity Toolkit
 initialize method; it must be created in the console.
 
 **Console → Authentication → Get started → Email/Password → enable Email link → Save.**
+
+`account.html` is built and already reports "Sign-in is not configured yet" until this is done.
+`firestore.rules.auth` is the target ruleset; copy it over `firestore.rules` after the flow is tested.
 
 Then:
 

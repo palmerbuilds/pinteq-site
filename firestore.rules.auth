@@ -1,0 +1,54 @@
+rules_version = '2';
+// Target rules for after Firebase Auth is enabled in the console.
+// Do not deploy this file until Email Link is live and the account flow is tested.
+// Then: cp firestore.rules.auth firestore.rules && firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Shop-created, customer-readable by unguessable id. No listing.
+    match /quotes/{quoteId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null
+        && request.resource.data.schema == 1
+        && request.resource.data.doc is map
+        && request.resource.data.doc.rows is list
+        && request.resource.data.doc.shop is map
+        && request.resource.data.doc.totals is map;
+      allow update, delete: if false;
+    }
+    // Per-shop settings and catalog.
+    match /shops/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Customer paths stay public create: customers do not have accounts.
+    match /leads/{leadId} {
+      allow create: if request.resource.data.email is string
+        && request.resource.data.email.size() < 200
+        && request.resource.data.message is string
+        && request.resource.data.message.size() < 4000;
+      allow read, update, delete: if false;
+    }
+    match /change_requests/{requestId} {
+      allow create: if request.resource.data.quoteId is string
+        && request.resource.data.email is string
+        && request.resource.data.message is string
+        && request.resource.data.message.size() < 4000;
+      allow read, update, delete: if false;
+    }
+    match /acceptances/{acceptanceId} {
+      allow create: if request.resource.data.quoteId is string
+        && request.resource.data.email is string
+        && request.resource.data.name is string;
+      allow read, update, delete: if false;
+    }
+    match /pageviews/{viewId} {
+      allow create: if request.resource.data.path is string
+        && request.resource.data.sid is string;
+      allow read, update, delete: if false;
+    }
+    match /client_errors/{errorId} {
+      allow create: if request.resource.data.message is string;
+      allow read, update, delete: if false;
+    }
+  }
+}

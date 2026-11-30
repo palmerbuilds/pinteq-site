@@ -1,9 +1,11 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getAuth, sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app, "default");
+const auth = getAuth(app);
 
 // A quote is written once and never updated. Its Firestore id is the share id.
 export async function saveQuote(docData) {
@@ -55,4 +57,23 @@ export async function saveAcceptance(a) {
     email: a.email,
     createdAt: serverTimestamp(),
   });
+}
+
+export async function sendLoginLink(email) {
+  await sendSignInLinkToEmail(auth, email, {
+    url: `${location.origin}/account.html`,
+    handleCodeInApp: true,
+  });
+}
+export function isLoginLink() {
+  return isSignInWithEmailLink(auth, location.href);
+}
+export async function completeLogin(email) {
+  return signInWithEmailLink(auth, email, location.href);
+}
+export function watchAuth(cb) {
+  return onAuthStateChanged(auth, cb);
+}
+export async function signOutUser() {
+  return signOut(auth);
 }
