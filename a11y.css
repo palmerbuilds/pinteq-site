@@ -24,3 +24,23 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Contrast on the cream pages. Dark pages keep their light-on-dark palette. */
+body.cream .nav a,
+body.cream .foot,
+body.cream .foot a,
+body.cream .label,
+body.cream .subline,
+body.cream .micro,
+body.cream .k,
+body.cream .n {
+  color: rgba(47, 58, 61, 0.82) !important;
+}
+body.cream .eyebrow {
+  color: #a83a1e !important;
+}
+body.cream .btn-red,
+body.cream a[style*="background:var(--red)"],
+body.cream button[style*="background:var(--red)"] {
+  background: #c43a1e !important;
+}
