@@ -85,8 +85,10 @@
     @media (max-width: 900px) { .grid, .price { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
   </style>
+  <link rel="stylesheet" href="a11y.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="bar">
     <a class="brand" href="index.html">PINTEQ<span>.</span></a>
     <nav class="nav" aria-label="Primary">
@@ -99,7 +101,7 @@
     <a class="btn btn-primary" style="padding:9px 16px;font-size:0.8rem" href="mailto:matthew@pinteq.co?subject=Quoting%20audit">Book the audit</a>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main">
     <section class="hero">
       <p class="eyebrow">Quoting audit · fixed scope</p>
       <h1>Find out where your quotes lose the day.</h1>

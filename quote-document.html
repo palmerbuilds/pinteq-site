@@ -108,7 +108,8 @@
     .share-bar button { background: var(--red); color: #fff; border: 0; padding: 6px 10px; border-radius: 3px; font: inherit; cursor: pointer; }
     .doc-status { max-width: 8.5in; margin: 0 auto; padding: 8px 0 0; font-family: var(--mono); font-size: 10px; color: var(--muted); }
     @media (max-width: 720px) {
-      .toolbar { flex-wrap: wrap; gap: 6px; }
+      .toolbar { flex-wrap: wrap; gap: 6px; flex-direction: column; align-items: flex-start; }
+      .toolbar > div { flex-wrap: wrap; }
       .doc { width: 100%; padding: 20px 14px; }
       .parties, .meta, .overview { grid-template-columns: 1fr; }
       .party.right { text-align: left; }
@@ -130,6 +131,7 @@
       a { color: inherit; text-decoration: none; }
     }
   </style>
+  <link rel="stylesheet" href="a11y.css" />
 </head>
 <body>
   <div class="toolbar">

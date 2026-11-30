@@ -207,8 +207,10 @@
       @page { margin: 12mm; }
     }
   </style>
+  <link rel="stylesheet" href="a11y.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="bar">
     <a class="brand" href="index.html">PINTEQ<span>.</span></a>
     <nav class="nav" aria-label="Primary">
@@ -220,7 +222,7 @@
     <a class="btn btn-red" style="padding:8px 14px;font-size:0.76rem" href="#quote">The quote</a>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main">
     <section class="hero">
       <p class="eyebrow">Build · Open · Quote</p>
       <h1>Build the panel. Watch it come alive.</h1>

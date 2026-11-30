@@ -68,6 +68,15 @@
     .sign-lines div { border-top: 1px solid var(--ink); padding-top: 4px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
     .doc-foot { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); margin-top: 24px; padding-top: 8px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
     .stamp { background: var(--red); color: #fff; font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; padding: 8px 12px; margin-top: 16px; display: flex; justify-content: space-between; gap: 12px; }
+    @media (max-width: 720px) {
+      .toolbar { flex-wrap: wrap; gap: 6px; }
+      .doc { width: 100%; padding: 20px 14px; }
+      .parties, .meta, .terms-grid, .sign-lines { grid-template-columns: 1fr; }
+      .party.right { text-align: left; }
+      .totals { width: 100%; }
+      table.items { display: block; overflow-x: auto; }
+      .doc-foot { flex-direction: column; gap: 4px; }
+    }
     @page { size: letter; margin: 0.55in 0.6in; }
     @media print {
       body { background: #fff; }
@@ -77,6 +86,7 @@
       .stamp { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
+  <link rel="stylesheet" href="a11y.css" />
 </head>
 <body>
   <div class="toolbar">

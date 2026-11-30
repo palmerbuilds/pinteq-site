@@ -1,0 +1,26 @@
+:focus-visible {
+  outline: 2px solid #E64223 !important;
+  outline-offset: 2px !important;
+}
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: #20282B;
+  color: #fff;
+  padding: 10px 14px;
+  font: 600 0.8rem/1.2 "Inter", system-ui, sans-serif;
+  border-radius: 0 0 4px 0;
+  text-decoration: none;
+}
+.skip-link:focus {
+  left: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

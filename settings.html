@@ -57,8 +57,10 @@
     .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em; color: rgba(47,58,61,0.5); text-transform: uppercase; }
     @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
   </style>
+  <link rel="stylesheet" href="a11y.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="bar">
     <a class="brand" href="index.html">PINTEQ<span>.</span></a>
     <nav class="nav" aria-label="Primary">
@@ -71,7 +73,7 @@
     <a class="btn btn-red" href="quote-document.html">Preview the quote</a>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main">
     <section class="hero">
       <p class="eyebrow">Shop settings</p>
       <h1>Your shop, your paperwork.</h1>

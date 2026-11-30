@@ -49,8 +49,10 @@
     .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em; color: rgba(47,58,61,0.5); text-transform: uppercase; }
     @media (max-width: 640px) { .row, .quote-card { grid-template-columns: 1fr; } }
   </style>
+  <link rel="stylesheet" href="a11y.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="bar">
     <a class="brand" id="brand" href="index.html">PINTEQ<span>.</span></a>
     <nav class="nav" aria-label="Primary">
@@ -60,7 +62,7 @@
     </nav>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main">
     <section class="hero">
       <p class="eyebrow">Change request</p>
       <h1>What changed?</h1>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Page not found — Pinteq</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#F6EFDD" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F3A3D'/%3E%3Cpath d='M20 46V18h14a10 10 0 0 1 0 20h-6v8z' fill='%23E64223'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="a11y.css" />
+  <style>
+    :root { --cream: #F6EFDD; --paper: #FBF6EA; --ink: #20282B; --slate: #2F3A3D; --red: #E64223; --line: rgba(47,58,61,0.18); --sans: "Inter", ui-sans-serif, system-ui, sans-serif; --slab: "Bitter", Georgia, serif; --mono: "IBM Plex Mono", ui-monospace, monospace; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--cream); color: var(--slate); font-family: var(--sans); -webkit-font-smoothing: antialiased; min-height: 100vh; display: flex; flex-direction: column; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.35; background-image: linear-gradient(rgba(47,58,61,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(47,58,61,0.045) 1px, transparent 1px); background-size: 44px 44px; }
+    header, main, footer { position: relative; z-index: 1; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 26px; border-bottom: 3px solid var(--red); background: rgba(246,239,221,0.92); flex-wrap: wrap; }
+    .brand { font-family: var(--mono); letter-spacing: 0.26em; font-size: 0.8rem; text-decoration: none; color: var(--ink); }
+    .brand span { color: var(--red); }
+    .nav { display: flex; gap: 18px; }
+    .nav a { font-size: 0.8rem; color: rgba(47,58,61,0.7); text-decoration: none; }
+    .nav a:hover { color: var(--ink); }
+    main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 70px 26px; }
+    .code { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.16em; color: var(--red); text-transform: uppercase; }
+    h1 { font-family: var(--slab); font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.04; letter-spacing: -0.03em; margin: 10px 0 12px; color: var(--ink); }
+    p { font-size: 1rem; line-height: 1.6; color: rgba(47,58,61,0.78); max-width: 52ch; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+    .btn { display: inline-flex; padding: 10px 16px; border-radius: 4px; font-size: 0.82rem; font-weight: 600; text-decoration: none; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-ghost { border: 1px solid var(--line); color: var(--slate); }
+    footer { border-top: 1px solid var(--line); padding: 20px 26px; }
+    .foot { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.08em; color: rgba(47,58,61,0.55); text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="bar">
+    <a class="brand" href="index.html">PINTEQ<span>.</span></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="panel.html">Panel</a>
+      <a href="documents.html">Documents</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="code">404</div>
+    <h1>That page isn't here.</h1>
+    <p>The link may be old, or the page may have moved. The quotation is still where you left it.</p>
+    <div class="actions">
+      <a class="btn btn-red" href="index.html">Home</a>
+      <a class="btn btn-ghost" href="panel.html">Build a panel</a>
+      <a class="btn btn-ghost" href="documents.html">Documents</a>
+    </div>
+  </main>
+  <footer>
+    <div class="foot">
+      <span>© 2026 Pinteq LLC</span>
+      <span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span>
+    </div>
+  </footer>
+</body>
+</html>

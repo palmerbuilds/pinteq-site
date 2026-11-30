@@ -116,8 +116,10 @@
     .foot a { color: var(--muted); text-decoration: none; }
     @media (max-width: 900px) { .doors, .tool, .audit { grid-template-columns: 1fr; } .cred-grid { grid-template-columns: 1fr 1fr; } }
   </style>
+  <link rel="stylesheet" href="a11y.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="bar">
     <a class="brand" href="index.html">PINTEQ<span>.</span></a>
     <nav class="nav" aria-label="Primary">
@@ -130,7 +132,7 @@
     <a class="btn btn-primary" style="padding:9px 16px;font-size:0.8rem" href="#quote">Get a quote</a>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main">
     <section class="hero">
       <p class="eyebrow">Quoting systems for industrial manufacturers</p>
       <h1 style="max-width:24ch">Own the margin. Sell the product. Engineer confidently.</h1>
