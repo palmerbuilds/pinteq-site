@@ -244,7 +244,7 @@ VFD-5-480,"5 hp VFD, 480 V 3-phase",VFD,Northline,1120,EA`;
         vendor: mapping.vendor !== undefined ? (r[mapping.vendor] || "").trim() : "",
         category: mapping.category !== undefined ? (r[mapping.category] || "").trim() : "",
       })).filter((r) => r.sku);
-      const valid = rows.filter((r) => r.sku && r.cost > 0).length;
+      const valid = buildRows().length;
       $("import").disabled = !ok || !valid;
       $("import").textContent = `Import ${valid} row${valid === 1 ? "" : "s"}`;
       $("preview-rows").innerHTML = rows.slice(0, 6).map((r) => `<tr><td>${r.sku}</td><td>${r.description}</td><td class="num">${r.cost ? "$" + r.cost.toLocaleString() : "—"}</td><td>${r.vendor || "—"}</td><td>${r.category || "—"}</td></tr>`).join("");
@@ -254,11 +254,14 @@ VFD-5-480,"5 hp VFD, 480 V 3-phase",VFD,Northline,1120,EA`;
     function loadRows(rows, name) {
       if (!rows || rows.length < 2) { $("status").textContent = "That file has no data rows."; return; }
       headers = rows[0].map((h) => String(h ?? "").trim());
-      data = rows.slice(1).filter((r) => r.some((c) => String(c ?? "").trim()));
+      const body = rows.slice(1).filter((r) => r.some((c) => String(c ?? "").trim()));
+      const maxRows = 5000;
+      const truncated = body.length > maxRows;
+      data = body.slice(0, maxRows);
       mapping = detect();
       renderMapping();
       renderPreview();
-      $("status").textContent = `${name}: ${data.length} rows, ${headers.length} columns.`;
+      $("status").textContent = `${name}: ${data.length} rows, ${headers.length} columns${truncated ? " (first 5,000)" : ""}.`;
     }
 
     function loadText(text, name) {
@@ -268,6 +271,11 @@ VFD-5-480,"5 hp VFD, 480 V 3-phase",VFD,Northline,1120,EA`;
     $("file").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        $("status").textContent = "That file is over 5 MB. Split it or use a smaller price file.";
+        e.target.value = "";
+        return;
+      }
       const isCsv = /\.csv$/i.test(file.name) || file.type === "text/csv";
       if (isCsv) {
         const reader = new FileReader();
@@ -317,14 +325,20 @@ VFD-5-480,"5 hp VFD, 480 V 3-phase",VFD,Northline,1120,EA`;
       return h.toString(16);
     }
     function buildRows() {
-      return data.map((r) => ({
-        sku: mapping.sku !== undefined ? (r[mapping.sku] || "").trim() : "",
-        description: mapping.description !== undefined ? (r[mapping.description] || "").trim() : "",
-        cost: mapping.cost !== undefined ? Number(String(r[mapping.cost] || "").replace(/[^0-9.-]/g, "")) || 0 : 0,
-        vendor: mapping.vendor !== undefined ? (r[mapping.vendor] || "").trim() : "",
-        category: mapping.category !== undefined ? (r[mapping.category] || "").trim() : "",
-        uom: mapping.uom !== undefined ? (r[mapping.uom] || "").trim() : "",
-      })).filter((r) => r.sku && r.cost > 0);
+      const bySku = new Map();
+      for (const r of data) {
+        const row = {
+          sku: mapping.sku !== undefined ? (r[mapping.sku] || "").trim() : "",
+          description: mapping.description !== undefined ? (r[mapping.description] || "").trim() : "",
+          cost: mapping.cost !== undefined ? Number(String(r[mapping.cost] || "").replace(/[^0-9.-]/g, "")) || 0 : 0,
+          vendor: mapping.vendor !== undefined ? (r[mapping.vendor] || "").trim() : "",
+          category: mapping.category !== undefined ? (r[mapping.category] || "").trim() : "",
+          uom: mapping.uom !== undefined ? (r[mapping.uom] || "").trim() : "",
+        };
+        if (!row.sku || !Number.isFinite(row.cost) || row.cost <= 0) continue;
+        bySku.set(row.sku, row);
+      }
+      return [...bySku.values()];
     }
     function saveCatalog(rows) {
       try {

@@ -3,7 +3,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Customer quotations are immutable, shareable by unguessable id.
     match /quotes/{quoteId} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if false;
       allow create: if request.resource.data.schema == 1
         && request.resource.data.doc is map
         && request.resource.data.doc.rows is list
