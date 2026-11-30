@@ -125,7 +125,7 @@
 
   <article class="doc">
     <header class="doc-head">
-      <div class="brand" data-custom="Logo">PINTEQ<span>.</span></div>
+      <div class="brand" data-custom="Logo" id="shop-brand">PINTEQ<span>.</span></div>
       <div class="doc-title">Quotation</div>
     </header>
 
@@ -139,9 +139,9 @@
       </div>
       <div class="party right">
         <div class="label">From</div>
-        <b>Pinteq LLC</b><br />
-        Michigan<br />
-        matthew@pinteq.co
+        <b id="shop-name">Pinteq LLC</b><br />
+        <span id="shop-addr">Michigan</span><br />
+        <span id="shop-email">matthew@pinteq.co</span>
       </div>
     </div>
 
@@ -201,11 +201,11 @@
           <h4>Commercial</h4>
           <p>
             <b>Validity:</b> <span id="term-valid">30</span> days from the date above.<br />
-            <b>Payment:</b> 50% ARO; 50% prior to delivery.<br />
-            <b>Delivery:</b> 8–10 weeks ARO.<br />
+            <b>Payment:</b> <span id="term-payment">50% ARO; 50% prior to delivery</span>.<br />
+            <b>Delivery:</b> <span id="term-delivery">8–10 weeks ARO</span>.<br />
             <b>Freight:</b> included within the continental US; outside quoted separately.<br />
             <b>Sales tax:</b> applicable unless an exemption certificate is provided.<br />
-            <b>FOB:</b> Michigan.<br />
+            <b>FOB:</b> <span id="term-fob">Michigan</span>.<br />
             <b>Expedite:</b> additional cost; request a quote.<br />
             <b>Change orders:</b> quoted before work begins.<br />
             <b>Storage:</b> 2% per month after 30 days.<br />
@@ -216,7 +216,7 @@
         </div>
         <div>
           <h4>Warranty</h4>
-          <p>One year on parts and workmanship. Excludes misuse, site wiring, consumables, and damage outside the panel.</p>
+          <p id="term-warranty">One year on parts and workmanship. Excludes misuse, site wiring, consumables, and damage outside the panel.</p>
           <h4>Support</h4>
           <p>Remote commissioning included. Onsite support and training quoted separately.</p>
           <h4>Not included</h4>
@@ -286,8 +286,8 @@
     <p class="thanks">Thank you for considering Pinteq for your project. Questions? matthew@pinteq.co.</p>
 
     <footer class="doc-foot">
-      <span>Pinteq LLC · Quotation <span id="foot-no">CQ-2601-104</span></span>
-      <span>matthew@pinteq.co</span>
+      <span><span id="foot-company">Pinteq LLC</span> · Quotation <span id="foot-no">CQ-2601-104</span></span>
+      <span id="foot-email">matthew@pinteq.co</span>
     </footer>
   </article>
 
@@ -295,6 +295,10 @@
     const $ = (id) => document.getElementById(id);
     const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
     const today = new Date();
+    const SHOP_KEY = "pinteq.shop";
+    const SHOP_DEFAULT = { name: "Pinteq LLC", addr: "Michigan", phone: "", email: "matthew@pinteq.co", payment: "50% ARO; 50% prior to delivery", delivery: "8–10 weeks ARO", fob: "Michigan", warranty: "One year on parts and workmanship. Excludes misuse, site wiring, consumables, and damage outside the panel." };
+    const shop = (() => { try { return { ...SHOP_DEFAULT, ...JSON.parse(localStorage.getItem(SHOP_KEY) || "{}") }; } catch (_) { return { ...SHOP_DEFAULT }; } })();
+    const escShop = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const DEFAULT = {
       customer: "Acme Foods", contact: "Jordan Lee", phone: "(269) 555-0142",
       project: "Line 4 retrofit", industry: "food", product: "panel", scope: "design",
@@ -465,6 +469,16 @@
       document.body.classList.toggle("show-custom");
       $("toggle-custom").textContent = document.body.classList.contains("show-custom") ? "Hide fields" : "Highlight fields";
     });
+    $("shop-brand").innerHTML = `${escShop(shop.name || "Pinteq")}<span>.</span>`;
+    $("shop-name").textContent = shop.name || "Pinteq LLC";
+    $("shop-addr").innerHTML = escShop(shop.addr || "Michigan").replace(/\n/g, "<br>");
+    $("shop-email").textContent = shop.email || "matthew@pinteq.co";
+    $("term-payment").textContent = shop.payment || SHOP_DEFAULT.payment;
+    $("term-delivery").textContent = shop.delivery || SHOP_DEFAULT.delivery;
+    $("term-fob").textContent = shop.fob || SHOP_DEFAULT.fob;
+    $("term-warranty").textContent = shop.warranty || SHOP_DEFAULT.warranty;
+    $("foot-company").textContent = shop.name || "Pinteq LLC";
+    $("foot-email").textContent = shop.email || "matthew@pinteq.co";
     $("print").addEventListener("click", () => window.print());
     render();
   </script>

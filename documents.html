@@ -34,6 +34,8 @@
     .eyebrow { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--red); margin: 0 0 14px; }
     h1 { font-family: var(--slab); font-size: clamp(2.2rem, 4.4vw, 3.4rem); line-height: 1.04; letter-spacing: -0.03em; font-weight: 700; margin: 0 0 14px; max-width: 22ch; color: var(--ink); }
     .lede { color: rgba(47,58,61,0.72); font-size: 1rem; line-height: 1.6; max-width: 62ch; margin: 0; }
+    .hero-actions { margin: 14px 0 0; }
+    .hero-actions a { color: var(--red); font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
     .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
     .card { display: flex; flex-direction: column; justify-content: space-between; min-height: 230px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 20px; text-decoration: none; transition: border-color 0.15s ease, transform 0.15s ease; }
     .card:hover { border-color: rgba(230,66,35,0.55); transform: translateY(-2px); }
@@ -64,6 +66,7 @@
       <a href="index.html">Home</a>
       <a href="panel.html">Panel</a>
       <a href="documents.html" class="on">Documents</a>
+      <a href="settings.html">Settings</a>
       <a href="audit.html">Audit</a>
     </nav>
     <a class="btn" style="background:var(--red);color:#fff;padding:8px 14px;border-radius:4px;text-decoration:none;font-size:0.76rem;font-weight:600" href="panel.html">Build a panel</a>
@@ -77,6 +80,7 @@
         The quotation, the change order, and the panel appendix. The customer gets a set that looks
         like it came from the same company — because it did.
       </p>
+      <p class="hero-actions"><a href="settings.html">Set your shop details →</a></p>
     </section>
 
     <div class="cards">

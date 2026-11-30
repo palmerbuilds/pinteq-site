@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shop settings — Pinteq</title>
+  <meta name="description" content="The shop's identity and terms, applied to every quotation and change order." />
+  <meta name="theme-color" content="#F6EFDD" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F3A3D'/%3E%3Cpath d='M20 46V18h14a10 10 0 0 1 0 20h-6v8z' fill='%23E64223'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #F6EFDD; --paper: #FBF6EA; --ink: #20282B; --slate: #2F3A3D;
+      --red: #E64223; --line: rgba(47,58,61,0.18);
+      --sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+      --slab: "Bitter", Georgia, serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--cream); color: var(--slate); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.35; background-image: linear-gradient(rgba(47,58,61,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(47,58,61,0.045) 1px, transparent 1px); background-size: 44px 44px; }
+    main, header, footer { position: relative; z-index: 1; }
+    a { color: inherit; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 26px; border-bottom: 3px solid var(--red); background: rgba(246,239,221,0.92); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 20; flex-wrap: wrap; }
+    .brand { font-family: var(--mono); letter-spacing: 0.26em; font-size: 0.8rem; text-decoration: none; color: var(--ink); }
+    .brand span { color: var(--red); }
+    .nav { display: flex; gap: 20px; align-items: center; }
+    .nav a { font-size: 0.8rem; color: rgba(47,58,61,0.65); text-decoration: none; }
+    .nav a:hover, .nav a.on { color: var(--ink); }
+    .wrap { width: 100%; max-width: 900px; margin: 0 auto; padding: 0 26px 70px; }
+    .hero { padding: 44px 0 18px; }
+    .eyebrow { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--red); margin: 0 0 14px; }
+    h1 { font-family: var(--slab); font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; letter-spacing: -0.03em; font-weight: 700; margin: 0 0 12px; max-width: 22ch; color: var(--ink); }
+    .lede { color: rgba(47,58,61,0.72); font-size: 0.98rem; line-height: 1.6; max-width: 60ch; margin: 0; }
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 22px; margin-top: 20px; }
+    .group { border-top: 1px solid var(--line); padding: 14px 0 4px; }
+    .group:first-of-type { border-top: 0; padding-top: 0; }
+    .group .label { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(47,58,61,0.55); margin-bottom: 8px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-top: 9px; }
+    .field label { display: block; font-size: 0.7rem; color: rgba(47,58,61,0.6); margin-bottom: 4px; }
+    .field input, .field textarea { width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; color: var(--ink); padding: 8px 9px; font: inherit; font-size: 0.82rem; }
+    .field textarea { min-height: 64px; resize: vertical; line-height: 1.5; }
+    .field input:focus, .field textarea:focus { outline: 2px solid rgba(230,66,35,0.4); outline-offset: 1px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 4px; border: 1px solid transparent; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-ghost { border-color: var(--line); color: var(--slate); background: transparent; }
+    .status { font-family: var(--mono); font-size: 0.66rem; color: #2c6b36; min-height: 1em; }
+    .note { border-left: 3px solid var(--red); background: rgba(230,66,35,0.06); padding: 11px 13px; font-size: 0.84rem; line-height: 1.55; color: rgba(47,58,61,0.8); margin-top: 16px; }
+    .note b { color: var(--ink); }
+    footer { border-top: 1px solid var(--line); padding: 22px 0 40px; }
+    .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em; color: rgba(47,58,61,0.5); text-transform: uppercase; }
+    @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="index.html">PINTEQ<span>.</span></a>
+    <nav class="nav" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="panel.html">Panel</a>
+      <a href="documents.html">Documents</a>
+      <a href="settings.html" class="on">Settings</a>
+    </nav>
+    <a class="btn btn-red" href="quote-document.html">Preview the quote</a>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Shop settings</p>
+      <h1>Your shop, your paperwork.</h1>
+      <p class="lede">
+        The name, address, and terms below replace PINTEQ on every quotation and change order. Set
+        them once; the documents carry them.
+      </p>
+    </section>
+
+    <div class="panel">
+      <div class="group">
+        <div class="label">Shop identity</div>
+        <div class="field"><label for="shop-name">Company name</label><input id="shop-name" type="text" /></div>
+        <div class="row">
+          <div class="field"><label for="shop-phone">Phone</label><input id="shop-phone" type="text" /></div>
+          <div class="field"><label for="shop-email">Email</label><input id="shop-email" type="email" /></div>
+        </div>
+        <div class="field"><label for="shop-addr">Address</label><textarea id="shop-addr"></textarea></div>
+      </div>
+
+      <div class="group">
+        <div class="label">Terms</div>
+        <div class="field"><label for="term-payment">Payment</label><input id="term-payment" type="text" /></div>
+        <div class="field"><label for="term-delivery">Delivery</label><input id="term-delivery" type="text" /></div>
+        <div class="field"><label for="term-fob">FOB</label><input id="term-fob" type="text" /></div>
+        <div class="field"><label for="term-warranty">Warranty</label><textarea id="term-warranty"></textarea></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-red" id="save">Save settings</button>
+        <button class="btn btn-ghost" id="reset">Reset to Pinteq</button>
+        <span class="status" id="status"></span>
+      </div>
+
+      <div class="note">
+        <b>Demo storage.</b> These settings live in this browser. In the app they belong to the
+        shop's account, so every machine and every document sees the same values. Click
+        <a href="quote-document.html">Preview the quote</a> after saving.
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span>© 2026 Pinteq LLC</span>
+      <span>Quoting systems for industrial manufacturers</span>
+      <a href="mailto:matthew@pinteq.co">matthew@pinteq.co</a>
+    </div>
+  </footer>
+
+  <script>
+    const KEY = "pinteq.shop";
+    const DEFAULTS = {
+      name: "Pinteq LLC",
+      addr: "Michigan",
+      phone: "",
+      email: "matthew@pinteq.co",
+      payment: "50% ARO; 50% prior to delivery",
+      delivery: "8–10 weeks ARO",
+      fob: "Michigan",
+      warranty: "One year on parts and workmanship. Excludes misuse, site wiring, consumables, and damage outside the panel.",
+    };
+    const $ = (id) => document.getElementById(id);
+    function load() {
+      try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; }
+      catch (_) { return { ...DEFAULTS }; }
+    }
+    function fill(s) {
+      $("shop-name").value = s.name || "";
+      $("shop-addr").value = s.addr || "";
+      $("shop-phone").value = s.phone || "";
+      $("shop-email").value = s.email || "";
+      $("term-payment").value = s.payment || "";
+      $("term-delivery").value = s.delivery || "";
+      $("term-fob").value = s.fob || "";
+      $("term-warranty").value = s.warranty || "";
+    }
+    fill(load());
+
+    $("save").addEventListener("click", () => {
+      const shop = {
+        name: $("shop-name").value.trim(),
+        addr: $("shop-addr").value.trim(),
+        phone: $("shop-phone").value.trim(),
+        email: $("shop-email").value.trim(),
+        payment: $("term-payment").value.trim(),
+        delivery: $("term-delivery").value.trim(),
+        fob: $("term-fob").value.trim(),
+        warranty: $("term-warranty").value.trim(),
+      };
+      try {
+        localStorage.setItem(KEY, JSON.stringify(shop));
+        $("status").textContent = "Saved. The documents will use these values.";
+      } catch (_) {
+        $("status").textContent = "Could not save in this browser.";
+      }
+    });
+
+    $("reset").addEventListener("click", () => {
+      try { localStorage.removeItem(KEY); } catch (_) {}
+      fill(DEFAULTS);
+      $("status").textContent = "Reset to Pinteq.";
+    });
+  </script>
+</body>
+</html>

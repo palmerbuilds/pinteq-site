@@ -90,7 +90,7 @@
 
   <article class="doc">
     <header class="doc-head">
-      <div class="brand" data-custom="Logo">PINTEQ<span>.</span></div>
+      <div class="brand" data-custom="Logo" id="shop-brand">PINTEQ<span>.</span></div>
       <div class="doc-title">Change order</div>
     </header>
 
@@ -104,9 +104,9 @@
       </div>
       <div class="party right">
         <div class="label">From</div>
-        <b>Pinteq LLC</b><br />
-        Michigan<br />
-        matthew@pinteq.co
+        <b id="shop-name">Pinteq LLC</b><br />
+        <span id="shop-addr">Michigan</span><br />
+        <span id="shop-email">matthew@pinteq.co</span>
       </div>
     </div>
 
@@ -167,8 +167,8 @@
     <div class="stamp"><span>Draft in pencil. Send in ink.</span><span>Rev B is the record.</span></div>
 
     <footer class="doc-foot">
-      <span>Pinteq LLC · Change order CO-01</span>
-      <span>matthew@pinteq.co</span>
+      <span><span id="foot-company">Pinteq LLC</span> · Change order CO-01</span>
+      <span id="foot-email">matthew@pinteq.co</span>
     </footer>
   </article>
 
@@ -177,6 +177,10 @@
     const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
     const deltaMoney = (n) => (n > 0 ? `+${money(n)}` : n < 0 ? `−${money(-n)}` : money(0));
     const today = new Date();
+    const SHOP_KEY = "pinteq.shop";
+    const SHOP_DEFAULT = { name: "Pinteq LLC", addr: "Michigan", phone: "", email: "matthew@pinteq.co", payment: "50% ARO; 50% prior to delivery", delivery: "8–10 weeks ARO", fob: "Michigan", warranty: "One year on parts and workmanship." };
+    const shop = (() => { try { return { ...SHOP_DEFAULT, ...JSON.parse(localStorage.getItem(SHOP_KEY) || "{}") }; } catch (_) { return { ...SHOP_DEFAULT }; } })();
+    const escShop = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const DEFAULT = {
       customer: "Acme Foods", contact: "Jordan Lee", phone: "(269) 555-0142",
       project: "Line 4 retrofit",
@@ -292,6 +296,12 @@
       document.body.classList.toggle("show-custom");
       $("toggle-custom").textContent = document.body.classList.contains("show-custom") ? "Hide fields" : "Highlight fields";
     });
+    $("shop-brand").innerHTML = `${escShop(shop.name || "Pinteq")}<span>.</span>`;
+    $("shop-name").textContent = shop.name || "Pinteq LLC";
+    $("shop-addr").innerHTML = escShop(shop.addr || "Michigan").replace(/\n/g, "<br>");
+    $("shop-email").textContent = shop.email || "matthew@pinteq.co";
+    $("foot-company").textContent = shop.name || "Pinteq LLC";
+    $("foot-email").textContent = shop.email || "matthew@pinteq.co";
     $("print").addEventListener("click", () => window.print());
     render();
   </script>
