@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /quote-document
+Disallow: /change-order
+Disallow: /quote-history
+Disallow: /settings
+Disallow: /catalog-import
+Disallow: /first-quote
+Disallow: /demo
+Disallow: /rfq
+Disallow: /inbox
+Disallow: /catalog
+Sitemap: https://quote.pinteq.co/sitemap.xml
