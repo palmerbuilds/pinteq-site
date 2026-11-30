@@ -19,3 +19,13 @@ export async function loadQuote(id) {
   const snap = await getDoc(doc(db, "quotes", id));
   return snap.exists() ? snap.data().doc : null;
 }
+
+export async function saveLead(lead) {
+  await addDoc(collection(db, "leads"), {
+    email: lead.email,
+    company: lead.company || "",
+    message: lead.message || "",
+    source: "site",
+    createdAt: serverTimestamp(),
+  });
+}

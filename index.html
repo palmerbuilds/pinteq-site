@@ -274,7 +274,7 @@
 
     <section id="talk">
       <h2>A person, in two minutes.</h2>
-      <p class="sub">No form. Write a message; it opens in your email. Tell me what you're quoting, or what's not working.</p>
+      <p class="sub">Two fields. No account. Tell me what you're quoting, or what's not working — it saves here and opens in your email.</p>
       <div class="panel">
         <div class="chat">
           <div class="bubble">Hi — I'm Matthew. What are you trying to quote?</div>
@@ -283,12 +283,16 @@
             <button data-prompt="I'd like to talk about the $750 quoting audit. ">The audit</button>
             <button data-prompt="I have a question about the system. ">A question</button>
           </div>
-          <textarea id="msg" placeholder="Tell me what you're quoting, the deadline, and what you have (RFQ, drawings, price file — or nothing)."></textarea>
+          <div class="talk-fields">
+            <input id="lead-email" type="email" placeholder="you@company.com" aria-label="Email" autocomplete="email" />
+            <input id="lead-company" type="text" placeholder="Company (optional)" aria-label="Company" autocomplete="organization" />
+          </div>
+          <textarea id="msg" aria-label="Message" placeholder="Tell me what you're quoting, the deadline, and what you have (RFQ, drawings, price file — or nothing)."></textarea>
           <div class="actions">
             <button class="btn btn-primary" id="send">Send to Matthew</button>
             <button class="btn btn-ghost" id="copy">Copy message</button>
           </div>
-          <p class="micro" id="talk-status">Opens your email · no fields · no account</p>
+          <p class="micro" id="talk-status">Saves the message, then opens your email · no account</p>
         </div>
       </div>
     </section>
@@ -431,16 +435,30 @@
       });
     });
     function messageBody() {
-      return `Name: (add your name)\nCompany: (add your company)\n\n${$("msg").value}`;
+      return `Name: (add your name)\nCompany: ${$("lead-company").value.trim() || "(add your company)"}\nEmail: ${$("lead-email").value.trim() || "(add your email)"}\n\n${$("msg").value}`;
     }
-    $("send").addEventListener("click", () => {
-      if ($("msg").value.trim().length < 10) {
+    $("send").addEventListener("click", async () => {
+      const email = $("lead-email").value.trim();
+      const company = $("lead-company").value.trim();
+      const message = $("msg").value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        $("talk-status").textContent = "Add a valid email so I can reply.";
+        return;
+      }
+      if (message.length < 10) {
         $("talk-status").textContent = "Add a line or two first.";
         return;
       }
-      $("talk-status").textContent = "Opened your email — send it when ready.";
+      $("talk-status").textContent = "Saving…";
       try {
-        window.location.href = `mailto:matthew@pinteq.co?subject=${encodeURIComponent("Pinteq — message")}&body=${encodeURIComponent(messageBody())}`;
+        const { saveLead } = await import("./pinteq-store.js");
+        await saveLead({ email, company, message });
+        $("talk-status").textContent = "Saved. Opening your email…";
+      } catch (_) {
+        $("talk-status").textContent = "Opening your email…";
+      }
+      try {
+        window.location.href = `mailto:matthew@pinteq.co?subject=${encodeURIComponent("Pinteq — " + (company || email))}&body=${encodeURIComponent(messageBody())}`;
       } catch (_) {}
     });
     $("copy").addEventListener("click", () => {

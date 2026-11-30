@@ -138,6 +138,7 @@
     </div>
     <div style="display:flex;gap:8px;align-items:center">
       <button id="share" class="ghost">Create share link</button>
+      <button id="send" class="ghost">Send to customer</button>
       <button id="save-rev" class="ghost">Save revision</button>
       <button id="toggle-custom" class="ghost">Highlight fields</button>
       <button id="print">Print / Save PDF</button>
@@ -427,7 +428,21 @@
       ];
     }
 
+    function makeQuoteNo() {
+      const d = new Date();
+      const yy = String(d.getFullYear()).slice(2);
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const rand = Math.random().toString(36).slice(2, 5).toUpperCase();
+      return `CQ-${yy}${mm}-${rand}`;
+    }
+
     function buildDoc() {
+      if (!state.quoteNo) {
+        let stored = null;
+        try { stored = localStorage.getItem("pinteq.quoteNo"); } catch (_) {}
+        state.quoteNo = stored || makeQuoteNo();
+        try { localStorage.setItem("pinteq.quoteNo", state.quoteNo); } catch (_) {}
+      }
       const e = estimate();
       const catalog = loadCatalog();
       const valid = new Date(today.getTime() + state.validity * 864e5).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -483,7 +498,7 @@
       const logo = LOGO_PATTERN.test(shop.logo || "") ? shop.logo : "";
       return {
         schema: 1,
-        quoteNo: "CQ-2601-104",
+        quoteNo: state.quoteNo,
         date: today.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
         createdAt: new Date().toISOString(),
         validDays: state.validity,
@@ -696,6 +711,14 @@
     $("save-rev").addEventListener("click", saveRevision);
     $("print").addEventListener("click", () => { saveRevision(); window.print(); });
     $("share").addEventListener("click", createShare);
+    $("send").addEventListener("click", async () => {
+      if (!$("share").hidden) await createShare();
+      const doc = currentDoc || buildDoc();
+      const url = $("share-url").value || location.href;
+      const subject = `Quotation ${doc.quoteNo} — ${(doc.customer || {}).name || ""}`;
+      const body = `Hi ${(doc.customer || {}).contact || ""},\n\nHere is quotation ${doc.quoteNo} for ${(doc.overview || {}).project || "the panel"}:\n${url}\n\nTotal: ${money((doc.totals || {}).total)}\n\n— ${(doc.shop || {}).name || "Pinteq"}`;
+      location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
 
     const params = new URLSearchParams(location.search);
     const q = params.get("q");

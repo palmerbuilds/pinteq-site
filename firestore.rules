@@ -11,6 +11,14 @@ service cloud.firestore {
         && request.resource.data.doc.totals is map;
       allow update, delete: if false;
     }
+    // Landing-page inquiries: write-only.
+    match /leads/{leadId} {
+      allow create: if request.resource.data.email is string
+        && request.resource.data.email.size() < 200
+        && request.resource.data.message is string
+        && request.resource.data.message.size() < 4000;
+      allow read, update, delete: if false;
+    }
     // Closed by default until shop auth lands.
     match /{document=**} {
       allow read, write: if false;

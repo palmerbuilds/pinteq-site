@@ -113,9 +113,9 @@
     </div>
 
     <div class="meta" data-custom="Change order header">
-      <div><span>Change order</span><b>CO-01</b></div>
+      <div><span>Change order</span><b id="co-no">CO-01</b></div>
       <div><span>Date</span><b id="co-date"></b></div>
-      <div><span>Original quotation</span><b>CQ-2601-104 · Rev A</b></div>
+      <div><span>Original quotation</span><b id="quote-ref">CQ-2601-104 · Rev A</b></div>
     </div>
 
     <p class="intro">This change order amends the quotation referenced above. All other terms of the original quotation remain in effect.</p>
@@ -169,7 +169,7 @@
     <div class="stamp"><span>Draft in pencil. Send in ink.</span><span>Rev B is the record.</span></div>
 
     <footer class="doc-foot">
-      <span><span id="foot-company">Pinteq LLC</span> · Change order CO-01</span>
+      <span><span id="foot-company">Pinteq LLC</span> · Change order <span id="co-foot">CO-01</span></span>
       <span id="foot-email">matthew@pinteq.co</span>
     </footer>
   </article>
@@ -179,6 +179,15 @@
     const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
     const deltaMoney = (n) => (n > 0 ? `+${money(n)}` : n < 0 ? `−${money(-n)}` : money(0));
     const today = new Date();
+    const coNo = (() => {
+      let stored = null;
+      try { stored = sessionStorage.getItem("pinteq.coNo"); } catch (_) {}
+      if (stored) return stored;
+      const d = new Date();
+      const n = `CO-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+      try { sessionStorage.setItem("pinteq.coNo", n); } catch (_) {}
+      return n;
+    })();
     const SHOP_KEY = "pinteq.shop";
     const SHOP_DEFAULT = { logo: "", name: "Pinteq LLC", addr: "Michigan", phone: "", email: "matthew@pinteq.co", payment: "50% ARO; 50% prior to delivery", delivery: "8–10 weeks ARO", fob: "Michigan", warranty: "One year on parts and workmanship." };
     const shop = (() => { try { return { ...SHOP_DEFAULT, ...JSON.parse(localStorage.getItem(SHOP_KEY) || "{}") }; } catch (_) { return { ...SHOP_DEFAULT }; } })();
@@ -300,6 +309,11 @@
       $("cust-name").textContent = afterState.customer || "Customer";
       $("cust-contact").textContent = afterState.contact || "—";
       $("co-date").textContent = today.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      $("co-no").textContent = coNo;
+      $("co-foot").textContent = coNo;
+      let quoteRef = "CQ-2601-104";
+      try { quoteRef = localStorage.getItem("pinteq.quoteNo") || quoteRef; } catch (_) {}
+      $("quote-ref").textContent = `${quoteRef} · Rev A`;
       $("co-label").textContent = changeLabel();
 
       $("co-rows").innerHTML = changed.map((b) => {

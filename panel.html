@@ -244,11 +244,11 @@
         <div class="panel">
           <div class="step-pane on" data-pane="1">
             <div class="group">
-              <div class="label">Customer</div>
+              <label class="label" for="customer">Customer</label>
               <div class="field"><input id="customer" type="text" value="Acme Foods" placeholder="Customer name" /></div>
             </div>
             <div class="group">
-              <div class="label">Project</div>
+              <label class="label" for="project">Project</label>
               <div class="field"><input id="project" type="text" value="Line 4 retrofit" placeholder="Project name" /></div>
             </div>
             <div class="group">
@@ -866,6 +866,8 @@
       catch (_) { $("status").textContent = url; }
     });
     $("restart").addEventListener("click", () => {
+      try { localStorage.removeItem("pinteq.quoteNo"); } catch (_) {}
+      try { sessionStorage.removeItem("pinteq.quoteNo"); } catch (_) {}
       state = { ...DEFAULT };
       change = { active: false, preset: null, approved: false, rev: "A", order: false };
       baseline = null;
