@@ -44,6 +44,21 @@
     .module-row span { flex: 1; }
     .module-row small { display: block; color: var(--muted); font-size: 9.5px; }
     .module-row b { font-family: var(--mono); font-weight: 400; }
+    .included { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+    .included h4 { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); margin: 0 0 4px; }
+    .included ul { margin: 0 0 0 14px; padding: 0; font-size: 11px; }
+    .included li { margin: 1px 0; }
+    .appendix { margin-top: 24px; border-top: 2px solid var(--ink); padding-top: 14px; }
+    .appendix h2 { font-family: var(--slab); font-size: 20px; margin: 0 0 3px; }
+    .appendix h3 { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); margin: 14px 0 4px; }
+    .appendix-sub { color: var(--muted); font-size: 11px; margin: 0 0 10px; }
+    .config { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .config td, .config th { border-bottom: 1px solid var(--line); padding: 5px 6px; text-align: left; vertical-align: top; }
+    .config th { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+    .config td:first-child { width: 34%; color: var(--muted); }
+    .config th.num, .config td.num { text-align: right; }
+    .doc-list { margin: 0 0 0 14px; padding: 0; font-size: 11px; }
+    .doc-list li { margin: 1px 0; }
     .options { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 10px; }
     .options h4 { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); margin: 0 0 6px; }
     .options-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-size: 10.5px; line-height: 1.5; }
@@ -85,6 +100,7 @@
       .toolbar, .modules { display: none !important; }
       .doc { width: auto; max-width: none; margin: 0; padding: 0; box-shadow: none; }
       .terms { break-before: page; }
+      .appendix { break-before: page; }
       .signature { break-inside: avoid; }
       .scope h4 { break-after: avoid; }
       a { color: inherit; text-decoration: none; }
@@ -138,6 +154,11 @@
       </thead>
       <tbody id="items"></tbody>
     </table>
+
+    <div class="included" id="included" hidden>
+      <h4>Included modules</h4>
+      <ul id="included-list"></ul>
+    </div>
 
     <div class="options">
       <h4>Optional services &amp; additions</h4>
@@ -212,6 +233,36 @@
       <div class="sign-lines" style="margin-top:18px">
         <div>Name / title</div>
         <div>Purchase order</div>
+      </div>
+    </section>
+
+    <section class="appendix">
+      <h2>Appendix — panel configuration</h2>
+      <p class="appendix-sub">The technical detail behind the quotation.</p>
+
+      <h3>Configuration</h3>
+      <table class="config">
+        <tbody id="config-rows"></tbody>
+      </table>
+
+      <h3>I/O schedule</h3>
+      <table class="config">
+        <thead><tr><th>Type</th><th class="num">Count</th></tr></thead>
+        <tbody id="io-rows"></tbody>
+      </table>
+
+      <h3>Documentation included</h3>
+      <ul class="doc-list">
+        <li>Wiring diagrams (PDF)</li>
+        <li>I/O list and tag schedule</li>
+        <li>PLC and HMI program backup</li>
+        <li>As-built drawings</li>
+        <li>O&amp;M manual</li>
+      </ul>
+
+      <div id="appendix-modules" hidden>
+        <h3>Included modules</h3>
+        <ul class="doc-list" id="appendix-module-list"></ul>
       </div>
     </section>
 
@@ -335,6 +386,21 @@
         ...moduleRows,
       ];
       $("items").innerHTML = rows.map((r) => `<tr><td>${r.id}</td><td>${r.qty}</td><td><div class="line-title">${r.title}</div><div class="line-sub">${r.sub}</div>${r.scope ? `<div class="scope">${scopeHtml(e)}</div>` : ""}</td><td class="num">${money(r.net)}</td><td class="num">${money(r.total)}</td></tr>`).join("");
+      const selected = Object.entries(state.modules || {}).filter(([, on]) => on).map(([k]) => MODULES[k]);
+      $("included").hidden = !selected.length;
+      $("included-list").innerHTML = selected.map((m) => `<li><b>${m.label}</b> — ${m.sub}</li>`).join("");
+      $("appendix-modules").hidden = !selected.length;
+      $("appendix-module-list").innerHTML = selected.map((m) => `<li><b>${m.label}</b> — ${m.sub}</li>`).join("");
+      const configRows = [
+        ["Enclosure", `NEMA ${state.nema} ${state.size}, ${state.nema === "4X" ? "stainless" : "powder-coat"}`],
+        ["Service", `${state.volt}, ${state.phase}-phase, 60 Hz, ${state.disconnect} A disconnect`],
+        ["Control", `${state.plc} PLC, ${state.hmi} in color HMI`],
+        ["I/O", `${e.io} total (${e.di} DI / ${e.dout} DO / ${e.ai} AI / ${e.ao} AO)`],
+        ["Drives", e.vfds ? `${e.vfds} × ${state.hp} VFD` : "None"],
+        ["Control power", "24 VDC"],
+      ];
+      $("config-rows").innerHTML = configRows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+      $("io-rows").innerHTML = [["Digital in", e.di], ["Digital out", e.dout], ["Analog in", e.ai], ["Analog out", e.ao], ["Total", e.io]].map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join("");
       $("ov-project").textContent = state.project || "—";
       $("ov-system").textContent = PRODUCT_LABEL[state.product] || "Control panel";
       $("ov-app").textContent = INDUSTRY_LABEL[state.industry] || "Industrial";
