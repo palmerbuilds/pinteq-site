@@ -43,6 +43,8 @@
     .field label { display: block; font-size: 0.7rem; color: rgba(47,58,61,0.6); margin-bottom: 4px; }
     .field input, .field textarea { width: 100%; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; color: var(--ink); padding: 8px 9px; font: inherit; font-size: 0.82rem; }
     .field textarea { min-height: 64px; resize: vertical; line-height: 1.5; }
+    .logo-preview { margin-top: 8px; }
+    .logo-preview img { max-height: 56px; max-width: 240px; display: block; border: 1px solid var(--line); padding: 6px; background: #fff; border-radius: 3px; }
     .field input:focus, .field textarea:focus { outline: 2px solid rgba(230,66,35,0.4); outline-offset: 1px; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 4px; border: 1px solid transparent; font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; }
@@ -87,6 +89,12 @@
           <div class="field"><label for="shop-email">Email</label><input id="shop-email" type="email" /></div>
         </div>
         <div class="field"><label for="shop-addr">Address</label><textarea id="shop-addr"></textarea></div>
+        <div class="field">
+          <label for="shop-logo">Logo (PNG, JPG, or SVG — under 200 KB)</label>
+          <input id="shop-logo" type="file" accept="image/png,image/jpeg,image/svg+xml" />
+          <div class="logo-preview" id="logo-preview"></div>
+          <button class="btn btn-ghost" id="clear-logo" type="button" style="margin-top:8px">Remove logo</button>
+        </div>
       </div>
 
       <div class="group">
@@ -130,7 +138,12 @@
       delivery: "8–10 weeks ARO",
       fob: "Michigan",
       warranty: "One year on parts and workmanship. Excludes misuse, site wiring, consumables, and damage outside the panel.",
+      logo: "",
     };
+    let logoData = "";
+    function renderLogo() {
+      $("logo-preview").innerHTML = logoData ? `<img src="${logoData}" alt="Shop logo" />` : "";
+    }
     const $ = (id) => document.getElementById(id);
     function load() {
       try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; }
@@ -145,6 +158,8 @@
       $("term-delivery").value = s.delivery || "";
       $("term-fob").value = s.fob || "";
       $("term-warranty").value = s.warranty || "";
+      logoData = s.logo || "";
+      renderLogo();
     }
     fill(load());
 
@@ -158,6 +173,7 @@
         delivery: $("term-delivery").value.trim(),
         fob: $("term-fob").value.trim(),
         warranty: $("term-warranty").value.trim(),
+        logo: logoData,
       };
       try {
         localStorage.setItem(KEY, JSON.stringify(shop));
@@ -165,6 +181,25 @@
       } catch (_) {
         $("status").textContent = "Could not save in this browser.";
       }
+    });
+
+    $("shop-logo").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 200 * 1024) {
+        $("status").textContent = "Logo must be under 200 KB.";
+        e.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => { logoData = String(reader.result || ""); renderLogo(); };
+      reader.readAsDataURL(file);
+    });
+
+    $("clear-logo").addEventListener("click", () => {
+      logoData = "";
+      $("shop-logo").value = "";
+      renderLogo();
     });
 
     $("reset").addEventListener("click", () => {

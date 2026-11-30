@@ -27,6 +27,7 @@
     .doc { width: 8.5in; max-width: 100%; margin: 26px auto 60px; background: var(--paper); padding: 0.55in 0.6in 0.5in; box-shadow: 0 18px 50px rgba(0,0,0,0.18); }
     .doc-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--ink); padding-bottom: 12px; }
     .brand { font-family: var(--mono); font-size: 22px; letter-spacing: 0.28em; font-weight: 500; }
+    .shop-logo { height: 26px; width: auto; display: block; }
     .brand span { color: var(--red); }
     .doc-title { font-family: var(--slab); font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
     .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; }
@@ -296,9 +297,10 @@
     const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
     const today = new Date();
     const SHOP_KEY = "pinteq.shop";
-    const SHOP_DEFAULT = { name: "Pinteq LLC", addr: "Michigan", phone: "", email: "matthew@pinteq.co", payment: "50% ARO; 50% prior to delivery", delivery: "8–10 weeks ARO", fob: "Michigan", warranty: "One year on parts and workmanship. Excludes misuse, site wiring, consumables, and damage outside the panel." };
+    const SHOP_DEFAULT = { logo: "", name: "Pinteq LLC", addr: "Michigan", phone: "", email: "matthew@pinteq.co", payment: "50% ARO; 50% prior to delivery", delivery: "8–10 weeks ARO", fob: "Michigan", warranty: "One year on parts and workmanship. Excludes misuse, site wiring, consumables, and damage outside the panel." };
     const shop = (() => { try { return { ...SHOP_DEFAULT, ...JSON.parse(localStorage.getItem(SHOP_KEY) || "{}") }; } catch (_) { return { ...SHOP_DEFAULT }; } })();
     const escShop = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const LOGO_PATTERN = /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,[A-Za-z0-9+/=\s]+$/i;
     const DEFAULT = {
       customer: "Acme Foods", contact: "Jordan Lee", phone: "(269) 555-0142",
       project: "Line 4 retrofit", industry: "food", product: "panel", scope: "design",
@@ -469,7 +471,10 @@
       document.body.classList.toggle("show-custom");
       $("toggle-custom").textContent = document.body.classList.contains("show-custom") ? "Hide fields" : "Highlight fields";
     });
-    $("shop-brand").innerHTML = `${escShop(shop.name || "Pinteq")}<span>.</span>`;
+    const logo = LOGO_PATTERN.test(shop.logo || "") ? shop.logo : "";
+    $("shop-brand").innerHTML = logo
+      ? `<img class="shop-logo" src="${logo}" alt="${escShop(shop.name || "Shop logo")}" />`
+      : `${escShop(shop.name || "Pinteq")}<span>.</span>`;
     $("shop-name").textContent = shop.name || "Pinteq LLC";
     $("shop-addr").innerHTML = escShop(shop.addr || "Michigan").replace(/\n/g, "<br>");
     $("shop-email").textContent = shop.email || "matthew@pinteq.co";
